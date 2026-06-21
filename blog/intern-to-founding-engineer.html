@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>From Intern to Founding Engineer &middot; Pardha Saradhi</title>
+<meta name="description" content="How I went from a frontend-ish intern shipping assigned tasks to a founding engineer who owns a whole AI security platform. Ownership is not a title, it is a decision.">
+<meta property="og:title" content="From Intern to Founding Engineer">
+<meta property="og:description" content="The arc from shipping assigned tasks to owning the hard, ambiguous problems nobody wanted. A first-person story by Pardha Saradhi.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,500;1,700&family=Space+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0a09;
+    --bg2:#100e0c;
+    --bg-card:#15130f;
+    --ink:#ece6da;
+    --dim:#a89f90;
+    --faint:#6f675b;
+    --amber:#d9a441;
+    --amber-deep:#b9842c;
+    --amber-soft:rgba(217,164,65,.14);
+    --line:rgba(236,230,218,.12);
+    --bar:#050403;
+    --serif:'Playfair Display',Georgia,serif;
+    --sans:'Space Grotesk',system-ui,sans-serif;
+    --mono:'JetBrains Mono',monospace;
+    --measure:680px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:18px;
+    font-weight:300;
+    line-height:1.8;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none;}
+  img{display:block;max-width:100%;}
+  ::selection{background:var(--amber);color:#0b0a09;}
+
+  /* film grain + vignette */
+  .grain{
+    position:fixed;inset:0;z-index:90;pointer-events:none;opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .vig{position:fixed;inset:0;z-index:85;pointer-events:none;
+    box-shadow:inset 0 0 220px 38px rgba(0,0,0,.6);}
+
+  /* sticky slim top bar */
+  .topbar{
+    position:sticky;top:0;z-index:80;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:14px 26px;
+    background:rgba(11,10,9,.74);
+    backdrop-filter:blur(9px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{font-family:var(--serif);font-weight:700;font-size:18px;letter-spacing:.4px;}
+  .brand b{color:var(--amber);}
+  .nav-links{display:flex;align-items:center;gap:22px;
+    font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;color:var(--dim);}
+  .nav-links a{transition:color .2s;}
+  .nav-links a:hover{color:var(--amber);}
+
+  /* cinematic cover poster */
+  .cover{
+    position:relative;width:100%;height:64vh;min-height:440px;
+    display:flex;align-items:flex-end;overflow:hidden;
+    border-bottom:1px solid rgba(217,164,65,.14);
+  }
+  .cover img{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    filter:grayscale(1) contrast(1.25) brightness(.5);
+  }
+  /* amber gradient wash: dark bottom + diagonal amber tint */
+  .cover .wash{
+    position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:
+      linear-gradient(180deg,rgba(11,10,9,.32) 0%,rgba(11,10,9,0) 26%,rgba(11,10,9,.72) 70%,rgba(11,10,9,.98) 100%),
+      linear-gradient(118deg,rgba(217,164,65,.34) 0%,rgba(217,164,65,.05) 42%,transparent 66%);
+  }
+  /* letterbox bands inside the poster */
+  .cover .lb{position:absolute;left:0;right:0;height:30px;z-index:2;background:var(--bar);pointer-events:none;}
+  .cover .lb.t{top:0;border-bottom:1px solid rgba(217,164,65,.1);}
+  .cover .lb.b{bottom:0;border-top:1px solid rgba(217,164,65,.1);}
+  .cover-inner{
+    position:relative;z-index:3;
+    max-width:var(--measure);margin:0 auto;width:100%;
+    padding:0 24px 58px;
+  }
+  .eyebrow{
+    font-family:var(--mono);font-size:11px;letter-spacing:.34em;text-transform:uppercase;
+    color:var(--amber);margin:0 0 18px;
+  }
+  .cover h1{
+    font-family:var(--serif);font-weight:900;line-height:.98;letter-spacing:-.5px;
+    font-size:clamp(38px,7.4vw,76px);
+    color:#f4ede1;text-shadow:0 2px 40px rgba(0,0,0,.6);
+  }
+  .cover h1 .it{font-style:italic;color:var(--amber);}
+  .credit{
+    font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:rgba(236,230,218,.78);
+    text-transform:uppercase;margin-top:24px;padding-top:18px;
+    border-top:1px solid rgba(236,230,218,.16);
+  }
+
+  /* article body */
+  article{max-width:var(--measure);margin:0 auto;padding:62px 24px 110px;}
+  .lede{font-size:21px;line-height:1.6;color:var(--ink);font-weight:400;margin:0 0 34px;}
+  p{margin:20px 0;color:var(--dim);}
+  article p strong,li strong{color:var(--ink);font-weight:500;}
+  a.link{color:var(--amber);border-bottom:1px solid var(--amber-soft);transition:border-color .2s;}
+  a.link:hover{border-bottom-color:var(--amber);}
+
+  h2{
+    font-family:var(--serif);font-weight:700;font-size:clamp(26px,4.4vw,36px);
+    line-height:1.12;letter-spacing:-.01em;color:var(--ink);
+    margin:58px 0 8px;padding-top:24px;border-top:1px solid var(--line);
+  }
+  h2 .it{font-style:italic;color:var(--amber);}
+
+  ul{padding-left:22px;margin:18px 0;}
+  li{margin:11px 0;color:var(--dim);}
+  li::marker{color:var(--amber);}
+
+  /* pullquote */
+  .pull{
+    font-family:var(--serif);font-style:italic;font-weight:500;
+    font-size:clamp(23px,3.4vw,30px);line-height:1.4;color:var(--ink);
+    border-left:4px solid var(--amber);padding:6px 0 6px 26px;margin:42px 0;
+  }
+
+  /* divider rule */
+  .rule{height:1px;background:var(--line);margin:46px 0;border:0;}
+
+  footer{
+    max-width:var(--measure);margin:0 auto;padding:38px 24px 90px;
+    border-top:1px solid var(--line);
+  }
+  footer .back{
+    font-family:var(--mono);font-size:13px;letter-spacing:.04em;color:var(--amber);
+    border-bottom:1px solid var(--amber-soft);transition:border-color .2s;
+  }
+  footer .back:hover{border-bottom-color:var(--amber);}
+  footer .contact{
+    font-family:var(--mono);font-size:12.5px;line-height:2;color:var(--faint);
+    margin-top:22px;
+  }
+  footer .contact a{color:var(--dim);transition:color .2s;}
+  footer .contact a:hover{color:var(--amber);}
+
+  /* reveal */
+  .rv{opacity:0;transform:translateY(22px);
+    transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1);}
+  .rv.in{opacity:1;transform:none;}
+
+  @media (max-width:600px){
+    body{font-size:17px;}
+    article{padding:44px 20px 84px;}
+    .cover{height:58vh;min-height:380px;}
+    .cover-inner{padding:0 20px 42px;}
+    .topbar{padding:12px 16px;}
+    .nav-links{gap:14px;font-size:11.5px;}
+    .lede{font-size:19px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .rv{opacity:1;transform:none;transition:none;}
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="vig"></div>
+
+<nav class="topbar">
+  <a class="brand" href="../index.html">Pardha <b>Saradhi</b></a>
+  <div class="nav-links">
+    <a href="../index.html#writing">All writing</a>
+    <a href="../index.html">Back to site</a>
+  </div>
+</nav>
+
+<header class="cover">
+  <img src="https://picsum.photos/seed/blog-intern-founding/1600/900" alt="">
+  <div class="wash"></div>
+  <div class="lb t"></div>
+  <div class="lb b"></div>
+  <div class="cover-inner">
+    <p class="eyebrow">Story</p>
+    <h1>From Intern to <span class="it">Founding</span> Engineer</h1>
+    <p class="credit">Pardha Saradhi &nbsp;/&nbsp; 2026 &nbsp;/&nbsp; 6 min</p>
+  </div>
+</header>
+
+<article>
+  <p class="lede rv">I joined Secnode as an intern. The kind who gets handed a Figma and a ticket and is trusted to turn it into a screen. A year and change later I own the platform, the architecture, and lead a small team. People assume something dramatic happened in between. It did not. I just kept picking up the problems nobody else wanted.</p>
+
+  <p class="rv">When I started, my world was small and that was fine. I shipped frontend-ish work: pages, forms, the wiring between a button and an endpoint someone else had written. I was good at it and I was fast, and for a while being fast at assigned work felt like the whole job. You close tickets, the burndown goes down, somebody says nice work in standup. It is a comfortable loop.</p>
+
+  <p class="rv">The thing about a young startup is that the comfortable loop runs out of road quickly. There were not enough people to have a person for every problem. There were just problems, sitting there, with nobody's name on them. And the ones with nobody's name on them were always the hard, ambiguous, slightly scary ones.</p>
+
+  <h2 class="rv">The problems nobody <span class="it">wanted</span></h2>
+
+  <p class="rv">I remember the first one clearly because I almost did not raise my hand for it. Multi-tenant isolation. The boring, terrifying question of how you keep one customer from ever seeing another customer's data when everyone shares the same tables. It was not a ticket. It was a risk, the kind that does not page anyone until the day it ends the company. Nobody had been told to own it, which is exactly why it sat there.</p>
+
+  <p class="rv">So I read. I learned more about Postgres than I thought I would ever need to. I came back with a position: we should push isolation down into the database with Row-Level Security, so a forgotten <code>WHERE</code> clause physically cannot leak another org's rows, instead of trusting every developer to remember a filter forever. I was an intern arguing for a design decision that would shape every query in the product. That should have felt presumptuous. Instead it felt like the most natural thing I had done there.</p>
+
+  <div class="pull rv">Nobody promoted me into the hard problems. I walked into them while they were still nobody's job, and that walk was the whole promotion.</div>
+
+  <p class="rv">After that one, the others found me. The AI agent that could not be allowed to lie: a model that automates security work, where a confidently invented vulnerability is worse than no tool at all. The job system that could not drop work: long scans that take minutes and fail halfway, where naive background jobs quietly lose progress on a restart and nobody notices until a customer asks where their results went.</p>
+
+  <p class="rv">None of these were assigned to me. Each one was a place where the platform could quietly betray the trust we were selling, and each one was unclaimed. I started treating "unclaimed and important" as a signal rather than a warning. If it scared me a little and it mattered a lot, it was probably mine.</p>
+
+  <h2 class="rv">What actually <span class="it">changed</span></h2>
+
+  <p class="rv">Here is the part I want to be honest about, because the tidy version of this story is a lie. My skills did not transform overnight. I did not suddenly know distributed systems. I learned most of it the slow, embarrassing way: shipping something, watching it break, understanding why, and shipping the better version. The growth was real but it was a byproduct, not the cause.</p>
+
+  <p class="rv">What changed first was a decision, and it was small enough that I can name the exact shift. I stopped waiting for problems to be handed to me and started deciding which problems were mine. That sounds like a motivational poster, so let me make it concrete. The intern version of me asked, "what should I build this sprint?" The version that became a founding engineer asked, "what is going to hurt us in three months, and is anyone going to stop it if I do not?"</p>
+
+  <p class="rv">That second question is uncomfortable on purpose. It means you go looking for the work instead of receiving it. It means you sometimes own a problem that turns out to be harder than your job description, and you figure it out anyway because you already said it was yours. And it means that when the founders looked around for someone who actually understood how the whole system fit together, the answer was the person who had quietly been treating the whole system as their responsibility for months.</p>
+
+  <hr class="rule rv">
+
+  <h2 class="rv">Ownership is not a <span class="it">title</span></h2>
+
+  <p class="rv">"Founding engineer" arrived after the fact. By the time the title showed up I was already doing the job, because the job was never about the title. The title is a label the company puts on a thing that already happened. The thing that already happened was a series of moments where I looked at an ambiguous, unowned, important problem and decided, before anyone asked me to, that it was mine to solve.</p>
+
+  <p class="rv">That is the whole lesson, and I think it generalizes. People wait to be given ownership like it is a permission slip. It is not. Ownership is something you take by deciding the hard problem is yours, accepting that you might be wrong, and staying with it until it is solved. The title, the trust, the team, the responsibility for the architecture: all of that is downstream of the decision, never the other way around.</p>
+
+  <p class="rv">I still do the same thing today, just at a bigger blast radius. There are 15+ services now, an AI layer, the cloud infra under all of it, and a team I am responsible for. The temptation to wait for problems to be assigned never fully goes away. But the move that took me from intern to here is the same move I have to keep making: find the thing that matters and that nobody has claimed, and claim it.</p>
+
+  <p class="rv">If you are early and you want to grow faster than your job title allows, I do not have a clever trick for you. I have one decision, the same one I made over and over. Stop optimizing for tasks. Start owning outcomes. Go find the problem nobody wants before anyone hands it to you.</p>
+</article>
+
+<footer>
+  <a class="back" href="../index.html#writing">&larr; All writing</a>
+  <p class="contact">
+    Pardha Saradhi &middot; Founding Engineer at Secnode<br>
+    <a href="mailto:saradhipardha12@gmail.com">saradhipardha12@gmail.com</a> &nbsp;/&nbsp;
+    <a href="https://github.com/Kreativepardha" target="_blank" rel="noopener">github.com/Kreativepardha</a> &nbsp;/&nbsp;
+    <a href="https://linkedin.com/in/pardha-saradhi-818a93254" target="_blank" rel="noopener">LinkedIn</a>
+  </p>
+</footer>
+
+<script>
+  const io=new IntersectionObserver((es)=>{
+    es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+  },{threshold:.14});
+  document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

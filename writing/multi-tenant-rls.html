@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How I made tenant data leaks structurally impossible &middot; Pardha Saradhi</title>
+<meta name="description" content="A founding engineer's case study on enforcing multi-tenant isolation in Postgres with Row-Level Security, so a missed WHERE clause can never leak another org's data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0a09;
+    --bg-soft:#111010;
+    --bg-card:#15130f;
+    --ink:#ece6da;
+    --ink-dim:#b9b2a6;
+    --ink-faint:#8a8378;
+    --amber:#d9a441;
+    --amber-soft:rgba(217,164,65,0.14);
+    --line:#262320;
+    --measure:680px;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Space Grotesk',system-ui,sans-serif;
+    font-size:18px;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* film grain overlay */
+  .grain{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    opacity:0.045;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .wrap{position:relative;z-index:1;}
+
+  /* top bar */
+  .topbar{
+    position:sticky;
+    top:0;
+    z-index:5;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    padding:14px 24px;
+    background:rgba(11,10,9,0.82);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar a{color:var(--ink);text-decoration:none;}
+  .brand{
+    font-family:'JetBrains Mono',monospace;
+    font-size:14px;
+    letter-spacing:0.04em;
+    font-weight:500;
+  }
+  .brand .dot{color:var(--amber);}
+  .back{
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    color:var(--ink-dim);
+    border:1px solid var(--line);
+    padding:6px 12px;
+    border-radius:999px;
+    transition:border-color .2s,color .2s;
+  }
+  .back:hover{border-color:var(--amber);color:var(--amber);}
+
+  article{
+    max-width:var(--measure);
+    margin:0 auto;
+    padding:56px 24px 120px;
+  }
+  .kicker{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin:0 0 18px;
+  }
+  h1{
+    font-family:'Playfair Display',serif;
+    font-weight:700;
+    font-size:clamp(34px,6vw,52px);
+    line-height:1.08;
+    letter-spacing:-0.01em;
+    margin:0 0 22px;
+    color:var(--ink);
+  }
+  .byline{
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    color:var(--ink-faint);
+    margin:0 0 40px;
+  }
+  .byline span{color:var(--ink-dim);}
+
+  .tldr{
+    border:1px solid var(--line);
+    border-left:3px solid var(--amber);
+    background:var(--bg-soft);
+    border-radius:6px;
+    padding:20px 24px;
+    margin:0 0 52px;
+  }
+  .tldr .lbl{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin:0 0 8px;
+  }
+  .tldr p{margin:0;color:var(--ink-dim);font-size:17px;}
+
+  h2{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:26px;
+    letter-spacing:-0.01em;
+    margin:56px 0 8px;
+    padding-top:18px;
+    border-top:1px solid var(--line);
+  }
+  h2 .num{
+    font-family:'JetBrains Mono',monospace;
+    font-size:14px;
+    color:var(--amber);
+    margin-right:10px;
+    vertical-align:middle;
+  }
+  h3{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:19px;
+    margin:34px 0 6px;
+    color:var(--ink);
+  }
+  p{margin:18px 0;color:var(--ink-dim);}
+  article p strong, li strong{color:var(--ink);font-weight:600;}
+  a{color:var(--amber);text-decoration:none;border-bottom:1px solid var(--amber-soft);}
+  a:hover{border-bottom-color:var(--amber);}
+
+  ul{padding-left:22px;margin:18px 0;}
+  li{margin:10px 0;color:var(--ink-dim);}
+  li::marker{color:var(--amber);}
+
+  pre{
+    font-family:'JetBrains Mono',monospace;
+    font-size:13.5px;
+    line-height:1.7;
+    background:var(--bg-card);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:18px 20px;
+    overflow-x:auto;
+    margin:24px 0;
+    color:var(--ink);
+  }
+  pre .c{color:var(--ink-faint);}
+  pre .k{color:var(--amber);}
+  code{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.88em;
+    background:var(--amber-soft);
+    color:var(--ink);
+    padding:1px 6px;
+    border-radius:4px;
+  }
+  pre code{background:none;padding:0;font-size:inherit;color:inherit;}
+
+  .diagram{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12.5px;
+    line-height:1.5;
+    background:var(--bg-card);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:22px 18px;
+    overflow-x:auto;
+    margin:24px 0;
+    color:var(--ink-dim);
+    white-space:pre;
+  }
+  .caption{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    color:var(--ink-faint);
+    text-align:center;
+    margin:-12px 0 28px;
+  }
+
+  .pull{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:21px;
+    line-height:1.5;
+    color:var(--ink);
+    border-left:3px solid var(--amber);
+    padding-left:20px;
+    margin:34px 0;
+  }
+
+  footer{
+    max-width:var(--measure);
+    margin:0 auto;
+    padding:36px 24px 80px;
+    border-top:1px solid var(--line);
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    color:var(--ink-faint);
+    display:flex;
+    flex-wrap:wrap;
+    gap:16px;
+    justify-content:space-between;
+    align-items:center;
+  }
+  footer a{border:none;}
+
+  @media (max-width:600px){
+    body{font-size:17px;}
+    article{padding:36px 20px 90px;}
+    .diagram{font-size:11px;}
+    .topbar{padding:12px 16px;}
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="wrap">
+
+  <nav class="topbar">
+    <a class="brand" href="../index.html">Pardha Saradhi<span class="dot">.</span></a>
+    <a class="back" href="../index.html#work">&larr; back to work</a>
+  </nav>
+
+  <article>
+    <p class="kicker">Case study / Multi-tenant data isolation</p>
+    <h1>How I made tenant data leaks structurally impossible</h1>
+    <p class="byline">By <span>Pardha Saradhi</span> &middot; Founding Engineer at Secnode &middot; Postgres, Row-Level Security</p>
+
+    <div class="tldr">
+      <p class="lbl">TL;DR</p>
+      <p>One forgotten <code>WHERE tenant_id = ?</code> is all it takes to show one customer another customer's data. Instead of trusting every developer to remember that filter on every query forever, I pushed isolation down into Postgres with Row-Level Security. The database itself refuses to return rows that do not belong to the current tenant. A whole class of cross-tenant bugs went from "unlikely if we are careful" to "structurally impossible," and we test that guarantee in CI so it stays true as the schema grows.</p>
+    </div>
+
+    <h2><span class="num">01</span>The problem</h2>
+    <p>In a multi-tenant SaaS, every customer organization shares the same tables. A single <code>scans</code> table holds rows for every org. The only thing keeping org A from reading org B's rows is a filter the application remembers to add.</p>
+    <p>That is a terrifying contract when you say it out loud. The security of every customer's data rests on every developer, on every query, in every service, forever, never forgetting a single <code>WHERE</code> clause. Not on the new hire's first week. Not in the hotfix written at 1am. Not in the clever raw SQL someone dropped in to speed up a report.</p>
+    <p>And the failure mode is the worst kind: silent. A missing filter does not throw. It does not page anyone. It just quietly returns more rows than it should, and you find out when a customer sees a competitor's asset inventory in their dashboard. For a <strong>security</strong> company, that is not a bug, it is the end of the trust we sell.</p>
+
+    <div class="pull">If correctness depends on a human remembering something every single time, it is not a guarantee. It is a countdown.</div>
+
+    <h2><span class="num">02</span>Constraints</h2>
+    <ul>
+      <li><strong>Early-stage and small.</strong> Mostly one engineer building the platform. The isolation mechanism had to be something I could reason about completely, not a sprawling framework I would babysit.</li>
+      <li><strong>Security-sensitive by definition.</strong> We sell security. Correctness beats cleverness every time. A leak is existential, not a P2.</li>
+      <li><strong>Many services, many query paths.</strong> ORM queries, raw SQL, background jobs, analytics. Any solution that only covered the "happy" ORM path would leave holes.</li>
+      <li><strong>Had to keep shipping.</strong> No multi-month isolation project. It had to be the default from day one and stay out of the way of feature work.</li>
+    </ul>
+
+    <h2><span class="num">03</span>The approach</h2>
+    <p>I considered three layers where isolation could live.</p>
+    <h3>Option A: app-layer filtering</h3>
+    <p>Add <code>tenant_id = :current_tenant</code> to every query, maybe behind a shared repository helper. Simplest to start, but it fails the core test: the guarantee is only as strong as the most careless query in the codebase. One raw SQL string, one ORM escape hatch, one forgotten filter, and it is gone. The blast radius of a single mistake is "the whole company."</p>
+    <h3>Option B: a database per tenant</h3>
+    <p>Strongest isolation, but operationally heavy at our stage: migrations across N databases, connection sprawl, painful cross-tenant analytics, and real cost. Right for some businesses, wrong for a small team that needs to move.</p>
+    <h3>Option C: Postgres Row-Level Security (what I chose)</h3>
+    <p>Keep the shared schema, but make the database the thing that enforces isolation. With RLS, you attach a policy to a table that Postgres applies to <em>every</em> query against it, no matter who wrote the query or how. The policy says, in effect: a row is only visible if its <code>tenant_id</code> matches the tenant for the current session.</p>
+    <p>The flip in mindset is the whole point. With app-layer filtering, a query returns everything unless you remember to narrow it. With RLS, a query returns <strong>nothing</strong> across tenant boundaries unless the row legitimately belongs to you. The default inverts from "open, please remember to close" to "closed by construction."</p>
+
+    <pre><span class="c">-- Every tenant-scoped table carries a tenant_id and turns RLS on.</span>
+<span class="k">ALTER TABLE</span> scans <span class="k">ENABLE ROW LEVEL SECURITY</span>;
+<span class="k">ALTER TABLE</span> scans <span class="k">FORCE ROW LEVEL SECURITY</span>;  <span class="c">-- applies to table owner too</span>
+
+<span class="c">-- The policy: a row is visible only if it matches the session's tenant.</span>
+<span class="k">CREATE POLICY</span> tenant_isolation <span class="k">ON</span> scans
+  <span class="k">USING</span>      (tenant_id = current_setting('app.tenant_id')::uuid)
+  <span class="k">WITH CHECK</span> (tenant_id = current_setting('app.tenant_id')::uuid);</pre>
+    <p>The <code>USING</code> clause governs what rows you can read, update, or delete. The <code>WITH CHECK</code> clause governs what rows you are allowed to insert or update <em>into</em>, so a tenant cannot write a row stamped with someone else's id. <code>FORCE ROW LEVEL SECURITY</code> matters: without it, the table owner role can bypass the policy, which is exactly the kind of quiet exception you do not want.</p>
+
+    <h3>Wiring the tenant context per transaction</h3>
+    <p>The policy reads <code>current_setting('app.tenant_id')</code>. Something has to set that value, correctly, for the duration of each unit of work. I set it from a single chokepoint: the moment a request's tenant is authenticated, the database session for that transaction gets its GUC (the session variable) set, and only then do any queries run.</p>
+
+    <pre><span class="c"># One place sets tenant context; everything downstream inherits it.</span>
+<span class="k">async def</span> with_tenant(conn, tenant_id):
+    <span class="c"># set_config(..., is_local=True) scopes it to THIS transaction,</span>
+    <span class="c"># so a pooled connection can never leak context to the next user.</span>
+    <span class="k">await</span> conn.execute(
+        <span class="k">"SELECT set_config('app.tenant_id', $1, true)"</span>,
+        str(tenant_id),
+    )
+    <span class="c"># from here on, every query on this conn is RLS-scoped to tenant_id</span></pre>
+    <p>The critical detail is <code>true</code>, the <code>is_local</code> flag. It scopes the setting to the current transaction. The instant that transaction ends, the setting evaporates. That is what makes RLS safe to use with a connection pool: a connection handed back to the pool carries no residue of the previous tenant.</p>
+
+    <h2><span class="num">04</span>Architecture</h2>
+    <p>The shape is simple on purpose. Tenant identity is established once, at the edge, and then the database enforces the boundary for the rest of the request. The application code stops being responsible for isolation.</p>
+
+    <div class="diagram">  request
+     │  (auth: who is this, which tenant?)
+     ▼
+ ┌─────────────────────────────┐
+ │  API / service layer        │
+ │  - resolve tenant_id        │
+ │  - open db transaction      │
+ │  - SET app.tenant_id (local)│   &lt;── the ONE place context is set
+ └──────────────┬──────────────┘
+                │  any query, ORM or raw
+                ▼
+ ┌─────────────────────────────┐
+ │  PostgreSQL                 │
+ │  ┌───────────────────────┐  │
+ │  │ RLS policy on table   │  │  &lt;── enforced on EVERY query,
+ │  │ tenant_id = GUC       │  │      no matter who wrote it
+ │  └───────────────────────┘  │
+ │   returns ONLY tenant rows  │
+ └─────────────────────────────┘
+                │
+                ▼
+        scoped result set</div>
+    <p class="caption">Isolation lives at the database. The app sets context once; Postgres refuses foreign rows.</p>
+
+    <p>Notice what is <em>not</em> in the diagram: a "remember the WHERE clause" step in every service. There is exactly one place that can get isolation wrong (the context-setting chokepoint), instead of every query in the codebase. That reduction in surface area is the entire value.</p>
+
+    <h2><span class="num">05</span>Tradeoffs</h2>
+    <p>RLS is not free. Honest costs I accepted:</p>
+    <ul>
+      <li><strong>Connection pooling discipline.</strong> Because isolation rides on a session variable, you must guarantee the variable is set on every transaction and never leaks across pooled connections. The <code>is_local</code> transaction-scoped setting handles the leak risk; a forgotten "set context" handles the rest by failing closed (no tenant set means no rows match, rather than all rows leaking).</li>
+      <li><strong>Policy testing overhead.</strong> Every tenant-scoped table needs its policy, and you have to verify each one actually blocks cross-tenant access. This is real work, but it is bounded and mechanical, unlike auditing every query everywhere.</li>
+      <li><strong>A small mental tax.</strong> New tables need RLS turned on deliberately. Forgetting to enable it on a new table is the one remaining footgun, which is why I made "is RLS on?" a checked invariant rather than a code-review hope (more on that below).</li>
+      <li><strong>Admin and cross-tenant jobs need an explicit, audited path.</strong> Some platform work legitimately spans tenants. Those run under a separate role with deliberate, logged elevation, not by quietly bypassing the policy in normal code.</li>
+    </ul>
+    <p>What I gave up is a little operational simplicity and some discipline around connections. What I bought is that the failure mode flipped from silent-leak to no-rows. In security, a query that returns nothing because context was missing is a bug you notice in a test. A query that returns another tenant's data is a breach. I will take the loud failure every time.</p>
+
+    <h2><span class="num">06</span>Results</h2>
+    <ul>
+      <li><strong>A class of bugs is gone, not reduced.</strong> Cross-tenant reads are no longer "unlikely if we are careful." They are rejected by the database. A developer can write a sloppy query and still not leak, because Postgres will not hand over rows that fail the policy.</li>
+      <li><strong>The careless-query problem disappeared.</strong> Raw SQL, a new service, an ORM escape hatch: all of them inherit the policy. There is no privileged path that quietly skips the filter.</li>
+      <li><strong>Smaller thing to get right.</strong> Isolation correctness collapsed from "every query, forever" to "one context chokepoint, plus RLS-on per table."</li>
+      <li><strong>It stays true over time</strong> because we test it, which is the part most writeups skip.</li>
+    </ul>
+
+    <h3>Testing isolation in CI</h3>
+    <p>A guarantee you do not test is a guarantee you do not have. The schema grows, people add tables, and the only way the promise survives is to assert it on every change. So the test does the malicious thing on purpose: set context to tenant A, write a row, set context to tenant B, and prove you cannot see it.</p>
+
+    <pre><span class="c"># CI test: cross-tenant access must return nothing.</span>
+<span class="k">async def</span> test_tenant_cannot_read_across_boundary(db):
+    <span class="k">await</span> with_tenant(db, TENANT_A)
+    scan_id = <span class="k">await</span> insert_scan(db, target=<span class="k">"a.example"</span>)
+
+    <span class="k">await</span> with_tenant(db, TENANT_B)
+    rows = <span class="k">await</span> db.fetch(<span class="k">"SELECT * FROM scans WHERE id = $1"</span>, scan_id)
+
+    <span class="k">assert</span> rows == []          <span class="c"># B literally cannot see A's row</span>
+
+<span class="c"># And: no tenant-scoped table is allowed to ship without RLS on.</span>
+<span class="k">async def</span> test_all_tenant_tables_have_rls(db):
+    unprotected = <span class="k">await</span> db.fetch(<span class="k">"""
+        SELECT tablename FROM pg_tables t
+        WHERE schemaname = 'public'
+          AND EXISTS (SELECT 1 FROM information_schema.columns c
+                      WHERE c.table_name = t.tablename
+                        AND c.column_name = 'tenant_id')
+          AND NOT EXISTS (SELECT 1 FROM pg_policies p
+                          WHERE p.tablename = t.tablename)
+    """</span>)
+    <span class="k">assert</span> unprotected == []   <span class="c"># new table without a policy fails the build</span></pre>
+    <p>The second test is the one that lets me sleep. It catches the remaining footgun, a new table that has a <code>tenant_id</code> but forgot its policy, and turns it into a red build instead of a future incident.</p>
+
+    <h2><span class="num">07</span>Lessons</h2>
+    <ul>
+      <li><strong>Push guarantees down the stack.</strong> If safety depends on a human remembering something on every query, it will eventually fail. Move it to a layer that cannot be bypassed. The database enforcing isolation is far stronger than a convention asking developers to.</li>
+      <li><strong>Prefer loud, closed failure modes.</strong> The win was not just "no leaks." It was changing what happens when something goes wrong: from silently returning too much to returning nothing. Design so mistakes fail safe.</li>
+      <li><strong>A guarantee you do not test will rot.</strong> RLS made leaks impossible <em>today</em>. The CI tests, especially the "every tenant table has a policy" check, are what keep it impossible after fifty more migrations.</li>
+      <li><strong>What I would do from line one again:</strong> set up the context chokepoint and the CI invariants before writing the second table, not after. The discipline is cheap early and expensive to retrofit.</li>
+    </ul>
+
+  </article>
+
+  <footer>
+    <span>Pardha Saradhi &middot; Founding Engineer</span>
+    <a href="../index.html#work">More writing &rarr;</a>
+  </footer>
+
+</div>
+</body>
+</html>

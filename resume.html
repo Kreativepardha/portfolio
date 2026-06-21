@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pardha Saradhi - Resume / The Dossier</title>
+<meta name="description" content="The resume of Pardha Saradhi, founding engineer and full-stack and AI platform developer. Presented as a cinematic production dossier. Prints cleanly to PDF.">
+<meta property="og:title" content="Pardha Saradhi - Resume">
+<meta property="og:description" content="Founding engineer who builds AI security platforms 0 to 1. Resume presented as a film dossier.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500;1,700&family=Space+Grotesk:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0a09; --bg2:#100e0c; --panel:#15120f;
+  --cream:#ece6da; --dim:#a89f90; --faint:#6f675b;
+  --amber:#d9a441; --amber-deep:#b9842c;
+  --line:rgba(236,230,218,.12);
+  --serif:'Playfair Display',Georgia,serif;
+  --sans:'Space Grotesk',system-ui,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --maxw:1080px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--cream); font-family:var(--sans);
+  font-weight:300; line-height:1.6; overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+::selection{background:var(--amber);color:#0b0a09}
+
+/* film grain overlay */
+.grain{position:fixed;inset:0;z-index:90;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+.vig{position:fixed;inset:0;z-index:85;pointer-events:none;
+  box-shadow:inset 0 0 240px 40px rgba(0,0,0,.65);}
+.bar{position:fixed;left:0;right:0;height:34px;z-index:84;pointer-events:none;background:#050403}
+.bar.top{top:0;border-bottom:1px solid rgba(217,164,65,.10)}
+.bar.bot{bottom:0;border-top:1px solid rgba(217,164,65,.10)}
+
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+
+/* nav */
+nav{position:sticky;top:34px;z-index:80;backdrop-filter:blur(8px);
+  background:rgba(11,10,9,.6);border-bottom:1px solid var(--line)}
+nav .row{display:flex;align-items:center;justify-content:space-between;height:62px;gap:14px}
+.brand{font-family:var(--serif);font-weight:700;font-size:18px;letter-spacing:.5px}
+.brand b{color:var(--amber)}
+.nav-links{display:flex;align-items:center;gap:22px;font-size:13px;letter-spacing:.5px;color:var(--dim)}
+.nav-links a{position:relative;transition:color .25s}
+.nav-links a:hover{color:var(--cream)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--amber);color:var(--bg);
+  padding:9px 18px;font-size:13px;font-weight:500;letter-spacing:.4px;font-family:var(--sans);
+  border:1px solid var(--amber);cursor:pointer;transition:transform .2s,background .2s}
+.btn:hover{background:var(--amber-deep);transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:var(--cream);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--amber);color:var(--amber);background:transparent}
+
+/* film grade letterbox header (one-sheet) */
+.sheet{position:relative;padding:96px 0 60px;overflow:hidden}
+.sheet .glow{position:absolute;top:-4%;left:50%;transform:translateX(-50%);
+  width:92vw;max-width:1000px;height:520px;pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(217,164,65,.13),transparent 62%)}
+.dossier{position:relative;border:1px solid rgba(236,230,218,.1);background:linear-gradient(160deg,#15120f,#0c0b09);
+  padding:48px 52px}
+.dossier::before{content:"";position:absolute;inset:9px;border:1px solid rgba(217,164,65,.16);pointer-events:none}
+.slate-strip{position:absolute;top:0;left:0;right:0;height:14px;
+  background:repeating-linear-gradient(90deg,#0b0a09 0 20px,#1c1813 20px 40px)}
+.file-tag{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px;
+  font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--faint);text-transform:uppercase;margin-bottom:30px}
+.file-tag .amber{color:var(--amber)}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:3px;color:var(--amber);
+  text-transform:uppercase;margin-bottom:18px}
+.sheet h1{font-family:var(--serif);font-weight:900;line-height:.94;letter-spacing:-1px;
+  font-size:clamp(46px,9vw,104px)}
+.sheet h1 .it{font-style:italic;font-weight:700;color:var(--amber)}
+.billing{font-family:var(--mono);font-size:13px;letter-spacing:1.5px;color:var(--dim);
+  text-transform:uppercase;margin-top:22px}
+.contactline{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:26px;
+  font-size:13.5px;color:var(--dim);font-family:var(--mono)}
+.contactline a{color:var(--cream);border-bottom:1px solid var(--line);padding-bottom:2px;transition:.2s}
+.contactline a:hover{color:var(--amber);border-color:var(--amber)}
+.contactline .sep{color:var(--faint)}
+.sheet-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+
+/* sections */
+section{padding:64px 0;position:relative}
+.sec-head{font-family:var(--mono);font-size:12px;letter-spacing:3px;color:var(--amber);
+  text-transform:uppercase;margin-bottom:10px}
+h2{font-family:var(--serif);font-weight:700;font-size:clamp(28px,4.4vw,46px);
+  line-height:1.05;letter-spacing:-.5px;margin-bottom:30px}
+h2 .it{font-style:italic;color:var(--amber)}
+.lead{font-size:clamp(16px,1.7vw,18.5px);color:var(--dim);max-width:70ch;line-height:1.75}
+.lead b{color:var(--cream);font-weight:500}
+
+/* credits roll - experience */
+.credit{display:grid;grid-template-columns:1fr auto;gap:10px 28px;
+  padding:26px 0;border-top:1px solid var(--line)}
+.credit:last-child{border-bottom:1px solid var(--line)}
+.credit .role{font-family:var(--serif);font-size:clamp(20px,2.6vw,28px);font-weight:700;line-height:1.15}
+.credit .role span{color:var(--amber)}
+.credit .org{font-family:var(--mono);font-size:12.5px;letter-spacing:1px;color:var(--dim);
+  text-transform:uppercase;margin-top:7px}
+.credit .when{font-family:var(--mono);font-size:12.5px;letter-spacing:1px;color:var(--amber);
+  text-align:right;white-space:nowrap;padding-top:6px}
+.credit .when .place{display:block;color:var(--faint);margin-top:5px;letter-spacing:.5px}
+.credit .lines{grid-column:1 / -1;list-style:none;margin-top:6px}
+.credit .lines li{position:relative;padding:9px 0 9px 26px;font-size:15px;color:var(--dim);line-height:1.6;max-width:80ch}
+.credit .lines li::before{content:"";position:absolute;left:0;top:17px;width:9px;height:1px;background:var(--amber)}
+.credit .lines li b{color:var(--cream);font-weight:500}
+
+/* skills grid */
+.kit{display:grid;grid-template-columns:repeat(3,1fr);gap:34px 40px;margin-top:8px}
+.kit .group h4{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--amber);margin-bottom:14px;padding-bottom:11px;border-bottom:1px solid var(--line)}
+.kit .group p{font-size:14.5px;color:var(--dim);line-height:1.75}
+.kit .group p b{color:var(--cream);font-weight:400}
+
+/* projects mini cards */
+.posters{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:8px}
+.poster{position:relative;border:1px solid var(--line);background:var(--panel);
+  padding:26px 24px 24px;transition:transform .35s,border-color .35s;display:flex;flex-direction:column}
+.poster:hover{transform:translateY(-5px);border-color:rgba(217,164,65,.45)}
+.poster .yr{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--faint)}
+.poster .ttl{font-family:var(--serif);font-size:23px;font-weight:700;margin:12px 0 12px;line-height:1.1}
+.poster .ttl em{font-style:italic;color:var(--amber)}
+.poster .lines{list-style:none;margin-bottom:18px}
+.poster .lines li{position:relative;padding:6px 0 6px 18px;font-size:13.5px;color:var(--dim);line-height:1.55}
+.poster .lines li::before{content:"";position:absolute;left:0;top:13px;width:7px;height:1px;background:var(--amber)}
+.poster .stk{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.4px;line-height:1.7;
+  margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
+.poster .repo{margin-top:14px;font-size:12.5px;letter-spacing:.4px}
+.poster .repo a{color:var(--cream);border-bottom:1px solid var(--line);padding-bottom:2px;transition:.2s}
+.poster .repo a:hover{color:var(--amber);border-color:var(--amber)}
+
+/* education */
+.edu{display:grid;grid-template-columns:1fr auto;gap:10px 28px;
+  padding:26px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.edu .deg{font-family:var(--serif);font-size:clamp(19px,2.4vw,26px);font-weight:700}
+.edu .school{font-family:var(--mono);font-size:12.5px;letter-spacing:1px;color:var(--dim);
+  text-transform:uppercase;margin-top:7px}
+.edu .when{font-family:var(--mono);font-size:12.5px;letter-spacing:1px;color:var(--amber);
+  text-align:right;white-space:nowrap;padding-top:6px}
+.edu .when .place{display:block;color:var(--faint);margin-top:5px;letter-spacing:.5px}
+
+/* end card */
+.endcard{text-align:center;padding:96px 0 110px}
+.endcard .fin{font-family:var(--serif);font-style:italic;font-size:clamp(30px,5vw,52px);color:var(--cream);margin-bottom:24px}
+.endcard .fin em{color:var(--amber)}
+.endcard .sub{font-size:15px;color:var(--dim);margin-bottom:30px}
+.endcard .acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--faint);font-size:12.5px;
+  font-family:var(--mono);letter-spacing:.5px}
+footer .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
+.rv.in{opacity:1;transform:none}
+
+@media(max-width:860px){
+  .kit{grid-template-columns:repeat(2,1fr)}
+  .posters{grid-template-columns:1fr}
+  .dossier{padding:36px 26px}
+  .credit{grid-template-columns:1fr}
+  .credit .when{text-align:left;padding-top:0}
+  .edu{grid-template-columns:1fr}
+  .edu .when{text-align:left;padding-top:0}
+  .nav-links a.hideable{display:none}
+}
+@media(max-width:520px){
+  .kit{grid-template-columns:1fr}
+  section{padding:48px 0}
+  .dossier::before{inset:6px}
+}
+@media(prefers-reduced-motion:reduce){
+  .rv{opacity:1;transform:none;transition:none}
+  html{scroll-behavior:auto}
+}
+
+/* ============ PRINT: clean light one-pager ============ */
+@media print{
+  @page{size:A4;margin:14mm}
+  html{scroll-behavior:auto}
+  body{background:#fff;color:#1a1714;font-family:var(--sans);font-weight:400;
+    line-height:1.45;overflow:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .grain,.vig,.bar,nav,.sheet .glow,.slate-strip,.sheet-actions,.endcard,footer,.no-print{display:none !important}
+  .wrap{max-width:none;padding:0}
+  a{color:#1a1714}
+
+  .sheet{padding:0;overflow:visible}
+  .dossier{border:1.5px solid #1a1714;background:#fff;padding:18px 20px;page-break-inside:avoid}
+  .dossier::before{display:none}
+  .file-tag{color:#7a6f5c;border-bottom:1px solid #d8cfbf;padding-bottom:10px;margin-bottom:16px;font-size:9px}
+  .file-tag .amber{color:#a9791f}
+  .kicker{color:#a9791f;font-size:10px;margin-bottom:10px}
+  .sheet h1{font-size:40px;color:#15120f;letter-spacing:-.5px}
+  .sheet h1 .it{color:#a9791f}
+  .billing{color:#3a342c;font-size:11px;margin-top:12px}
+  .contactline{margin-top:14px;font-size:10.5px;color:#3a342c;gap:6px 14px}
+  .contactline a{color:#15120f;border:none;padding:0}
+  .contactline .sep{color:#b8ad9a}
+
+  section{padding:16px 0;break-inside:avoid}
+  .sec-head{color:#a9791f;font-size:10px;letter-spacing:2px;margin-bottom:8px}
+  h2{color:#15120f;font-size:22px;margin-bottom:14px}
+  h2 .it{color:#a9791f}
+  .lead{color:#3a342c;font-size:11.5px;max-width:none;line-height:1.55}
+  .lead b{color:#15120f}
+
+  .credit{border-top:1px solid #d8cfbf;padding:11px 0;grid-template-columns:1fr auto;
+    gap:4px 20px;break-inside:avoid}
+  .credit:last-child{border-bottom:1px solid #d8cfbf}
+  .credit .role{font-size:16px;color:#15120f}
+  .credit .role span{color:#a9791f}
+  .credit .org{color:#5a5246;font-size:10px;margin-top:3px}
+  .credit .when{color:#a9791f;font-size:10px;padding-top:2px;text-align:right}
+  .credit .when .place{color:#7a6f5c;margin-top:2px}
+  .credit .lines{margin-top:4px}
+  .credit .lines li{color:#3a342c;font-size:10.8px;padding:3px 0 3px 16px;line-height:1.45;max-width:none}
+  .credit .lines li::before{background:#a9791f;top:11px;width:8px}
+  .credit .lines li b{color:#15120f}
+
+  .kit{grid-template-columns:repeat(3,1fr);gap:14px 22px}
+  .kit .group h4{color:#a9791f;border-bottom:1px solid #d8cfbf;font-size:9.5px;margin-bottom:7px;padding-bottom:6px}
+  .kit .group p{color:#3a342c;font-size:10.5px;line-height:1.5}
+  .kit .group p b{color:#15120f}
+
+  .posters{grid-template-columns:repeat(3,1fr);gap:12px}
+  .poster{border:1px solid #d8cfbf;background:#fff;padding:12px 12px 10px;break-inside:avoid;transform:none}
+  .poster .yr{color:#7a6f5c;font-size:9px}
+  .poster .ttl{font-size:15px;color:#15120f;margin:6px 0 7px}
+  .poster .ttl em{color:#a9791f}
+  .poster .lines li{color:#3a342c;font-size:9.8px;padding:3px 0 3px 14px;line-height:1.4}
+  .poster .lines li::before{background:#a9791f;top:11px}
+  .poster .stk{color:#7a6f5c;font-size:9px;border-top:1px solid #d8cfbf;padding-top:9px}
+  .poster .repo{font-size:9.5px}
+  .poster .repo a{color:#15120f;border:none}
+
+  .edu{border-color:#d8cfbf;padding:11px 0;break-inside:avoid}
+  .edu .deg{font-size:16px;color:#15120f}
+  .edu .school{color:#5a5246;font-size:10px}
+  .edu .when{color:#a9791f;font-size:10px;padding-top:2px}
+  .edu .when .place{color:#7a6f5c}
+
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="grain"></div><div class="vig"></div>
+<div class="bar top"></div><div class="bar bot"></div>
+
+<nav class="no-print">
+  <div class="wrap row">
+    <a href="index.html" class="brand">Pardha <b>Saradhi</b></a>
+    <div class="nav-links">
+      <a href="index.html" class="hideable">Back to site</a>
+      <button class="btn ghost" onclick="window.print()">Print / Save as PDF</button>
+      <a class="btn" href="assets/Pardha_Saradhi_Resume.pdf">Download PDF</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ONE-SHEET HEADER / DOSSIER -->
+<header class="sheet">
+  <div class="glow"></div>
+  <div class="wrap">
+    <div class="dossier rv">
+      <div class="slate-strip"></div>
+      <div class="file-tag">
+        <span>Dossier No. <span class="amber">PS-2026</span> / Curriculum Vitae</span>
+        <span>Running time: 4 yrs and counting</span>
+      </div>
+      <p class="kicker">Featuring</p>
+      <h1>Pardha<br>Sar<span class="it">a</span>dhi</h1>
+      <p class="billing">Founding Engineer | Full-Stack and AI Platform Developer</p>
+      <div class="contactline">
+        <span>Hyderabad, India</span>
+        <span class="sep">/</span>
+        <a href="tel:+917989424939">+91 79894 24939</a>
+        <span class="sep">/</span>
+        <a href="mailto:saradhipardha12@gmail.com">saradhipardha12@gmail.com</a>
+        <span class="sep">/</span>
+        <a href="https://linkedin.com/in/pardha-saradhi-818a93254" target="_blank" rel="noopener">linkedin.com/in/pardha-saradhi-818a93254</a>
+        <span class="sep">/</span>
+        <a href="https://github.com/Kreativepardha" target="_blank" rel="noopener">github.com/Kreativepardha</a>
+      </div>
+      <div class="sheet-actions no-print">
+        <a class="btn" href="assets/Pardha_Saradhi_Resume.pdf">Download PDF</a>
+        <button class="btn ghost" onclick="window.print()">Print / Save as PDF</button>
+        <a class="btn ghost" href="index.html">Back to site</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- LOGLINE / SUMMARY -->
+<section id="summary">
+  <div class="wrap rv">
+    <p class="sec-head">The logline</p>
+    <h2>Summary</h2>
+    <p class="lead">Founding engineer and full-stack developer who builds and owns the entire technology of an early-stage security startup. Took an <b>AI-powered, multi-tenant SaaS platform</b> from zero to production and leads a small engineering team. Comfortable across the whole stack: product architecture, backend services, AI and LLM systems, frontend, and cloud infrastructure, with a strong bias toward shipping, clean architecture, and security by default.</p>
+  </div>
+</section>
+
+<!-- FILMOGRAPHY / EXPERIENCE -->
+<section id="experience">
+  <div class="wrap">
+    <p class="sec-head rv">The filmography</p>
+    <h2 class="rv">Experience</h2>
+
+    <div class="credit rv">
+      <div>
+        <div class="role">Founding Engineer and <span>Tech Lead</span></div>
+        <div class="org">Secnode</div>
+      </div>
+      <div class="when">Aug 2025 - Present<span class="place">Remote</span></div>
+      <ul class="lines">
+        <li>As founding engineer, built the company's flagship <b>AI-powered security platform</b> from the ground up and own the entire technical stack end to end.</li>
+        <li>Translate the founders' vision into shipped product, driving architecture, engineering decisions, and the development roadmap across <b>15+ services</b>.</li>
+        <li>Designed a secure, <b>multi-tenant architecture</b> that lets the company safely onboard and isolate new customer organizations by default.</li>
+        <li>Took the product from prototype to production, shipping AI-driven features that automate security work previously done manually.</li>
+        <li>Lead and mentor a small engineering team, setting technical direction, code standards, and delivery cadence.</li>
+      </ul>
+    </div>
+
+    <div class="credit rv">
+      <div>
+        <div class="role">Full Stack Developer <span>Intern</span></div>
+        <div class="org">Secnode</div>
+      </div>
+      <div class="when">Mar 2025 - Jul 2025<span class="place">Remote</span></div>
+      <ul class="lines">
+        <li>Built and deployed the platform's first production services across frontend and backend.</li>
+        <li>Shipped the first AI-driven automation features used in the core product.</li>
+        <li>Delivered features under tight timelines, earning promotion to founding engineer.</li>
+      </ul>
+    </div>
+
+    <div class="credit rv">
+      <div>
+        <div class="role">Frontend Developer <span>Intern</span></div>
+        <div class="org">Gamerstag</div>
+      </div>
+      <div class="when">Sep 2024 - Jan 2025<span class="place">Remote</span></div>
+      <ul class="lines">
+        <li>Built 15+ responsive pages in Next.js and TypeScript, with reusable UI components that sped up development.</li>
+        <li>Improved site performance and raised SEO score from 65 to 90+.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- DEPARTMENTS / TECHNICAL SKILLS -->
+<section id="skills">
+  <div class="wrap">
+    <p class="sec-head rv">The departments</p>
+    <h2 class="rv">Technical Skills</h2>
+    <div class="kit">
+      <div class="group rv"><h4>Languages</h4><p><b>TypeScript, JavaScript, Python, Java, SQL</b></p></div>
+      <div class="group rv"><h4>Frontend</h4><p><b>React.js, Next.js, Redux Toolkit, Tailwind CSS, HTML, CSS</b></p></div>
+      <div class="group rv"><h4>Backend</h4><p><b>Node.js, Bun, Hono, Express, FastAPI, SQLAlchemy, REST APIs, Microservices</b></p></div>
+      <div class="group rv"><h4>Databases</h4><p><b>PostgreSQL, MySQL, MongoDB, Neo4j, Redis, pgvector; Prisma, Drizzle, Alembic</b></p></div>
+      <div class="group rv"><h4>AI / LLM</h4><p><b>OpenAI, Anthropic, RAG, embeddings, vector search, LangGraph</b></p></div>
+      <div class="group rv"><h4>Cloud and DevOps</h4><p><b>AWS (EKS, EC2, S3, KMS, Secrets Manager), Docker, Kubernetes, ArgoCD, Terraform, GitHub Actions, CI/CD</b></p></div>
+      <div class="group rv"><h4>Async and Messaging</h4><p><b>Hatchet, Celery, BullMQ, Kafka</b></p></div>
+      <div class="group rv"><h4>Testing and Tooling</h4><p><b>Pytest, Vitest, Playwright, Git, Postman, Linux</b></p></div>
+      <div class="group rv"><h4>Observability</h4><p><b>OpenTelemetry, Prometheus</b></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- OTHER PRODUCTIONS / KEY PROJECTS -->
+<section id="projects">
+  <div class="wrap">
+    <p class="sec-head rv">Other productions</p>
+    <h2 class="rv">Key Projects</h2>
+    <div class="posters">
+      <article class="poster rv">
+        <div class="yr">2025</div>
+        <div class="ttl">Cybersecurity AI <em>Assistant</em></div>
+        <ul class="lines">
+          <li>Built a system to parse security reports and generate structured insights with mitigation suggestions.</li>
+          <li>Implemented retrieval-based pipelines for context-aware responses using embeddings and vector databases.</li>
+          <li>Developed secure REST APIs with modular architecture and rate limiting.</li>
+        </ul>
+        <div class="stk">Bun.js, TypeScript, Prisma, ChromaDB, AI</div>
+        <div class="repo"><a href="https://github.com/Kreativepardha/cyberSec-Assistant--be-" target="_blank" rel="noopener">github.com/Kreativepardha/cyberSec-Assistant</a></div>
+      </article>
+
+      <article class="poster rv">
+        <div class="yr">2025</div>
+        <div class="ttl">RepoGuardian <em>AI</em></div>
+        <ul class="lines">
+          <li>Developed an automated security scanning platform integrating multiple tools and analysis pipelines.</li>
+          <li>Built backend workflows for scanning, processing, and summarizing vulnerabilities.</li>
+          <li>Implemented structured reporting and insights generation for developers.</li>
+        </ul>
+        <div class="stk">Node.js, TypeScript, Security Tools</div>
+        <div class="repo"><a href="https://github.com/Kreativepardha/repo-guardian--be" target="_blank" rel="noopener">github.com/Kreativepardha/repo-guardian--be</a></div>
+      </article>
+
+      <article class="poster rv">
+        <div class="yr">2024</div>
+        <div class="ttl">Java <em>Microservices</em></div>
+        <ul class="lines">
+          <li>Designed event-driven microservices architecture using Kafka.</li>
+          <li>Implemented caching and role-based access control to improve performance and security.</li>
+        </ul>
+        <div class="stk">Spring Boot, Kafka, Redis</div>
+        <div class="repo"><a href="https://github.com/Kreativepardha/HealthCareAppointmentBooking-SpringBoot-MicroService-scalable.git" target="_blank" rel="noopener">github.com/Kreativepardha/HealthCareAppointmentBooking</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="wrap">
+    <p class="sec-head rv">Origin story</p>
+    <h2 class="rv">Education</h2>
+    <div class="edu rv">
+      <div>
+        <div class="deg">B.S in Computer Science (GPA: 7.8)</div>
+        <div class="school">Vishwa Vishwani Institute of Management</div>
+      </div>
+      <div class="when">2022 - 2026<span class="place">Hyderabad, India</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- END CARD -->
+<section class="endcard no-print">
+  <div class="wrap rv">
+    <div class="fin">Roll <em>credits</em>.</div>
+    <p class="sub">Open to founding-engineer, senior full-stack, and AI-platform roles. Remote or Hyderabad.</p>
+    <div class="acts">
+      <a class="btn" href="mailto:saradhipardha12@gmail.com">Email me</a>
+      <button class="btn ghost" onclick="window.print()">Print / Save as PDF</button>
+      <a class="btn ghost" href="index.html">Back to site</a>
+    </div>
+  </div>
+</section>
+
+<footer class="no-print">
+  <div class="wrap row">
+    <span>Pardha Saradhi, 2026</span>
+    <span>Resume as a one-sheet. Built by hand, in Hyderabad.</span>
+  </div>
+</footer>
+
+<script>
+const io=new IntersectionObserver((es)=>{
+  es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}});
+},{threshold:.14});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I Built 15+ Services Mostly Alone &middot; Pardha Saradhi</title>
+<meta name="description" content="Hard-won lessons from building 15+ microservices mostly solo: do not split too early, make the boring infra first-class, observability is understanding, and durable job orchestration matters once work takes minutes.">
+<meta property="og:title" content="I Built 15+ Services Mostly Alone">
+<meta property="og:description" content="Builder-to-builder lessons on microservices, queues, retries, observability, and durable job orchestration. By Pardha Saradhi.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,500;1,700&family=Space+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0a09;
+    --bg2:#100e0c;
+    --bg-card:#15130f;
+    --ink:#ece6da;
+    --dim:#a89f90;
+    --faint:#6f675b;
+    --amber:#d9a441;
+    --amber-deep:#b9842c;
+    --amber-soft:rgba(217,164,65,.14);
+    --line:rgba(236,230,218,.12);
+    --bar:#050403;
+    --serif:'Playfair Display',Georgia,serif;
+    --sans:'Space Grotesk',system-ui,sans-serif;
+    --mono:'JetBrains Mono',monospace;
+    --measure:680px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:18px;
+    font-weight:300;
+    line-height:1.8;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none;}
+  img{display:block;max-width:100%;}
+  ::selection{background:var(--amber);color:#0b0a09;}
+
+  /* film grain + vignette */
+  .grain{
+    position:fixed;inset:0;z-index:90;pointer-events:none;opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .vig{position:fixed;inset:0;z-index:85;pointer-events:none;
+    box-shadow:inset 0 0 220px 38px rgba(0,0,0,.6);}
+
+  /* sticky slim top bar */
+  .topbar{
+    position:sticky;top:0;z-index:80;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:14px 26px;
+    background:rgba(11,10,9,.74);
+    backdrop-filter:blur(9px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{font-family:var(--serif);font-weight:700;font-size:18px;letter-spacing:.4px;}
+  .brand b{color:var(--amber);}
+  .nav-links{display:flex;align-items:center;gap:22px;
+    font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;color:var(--dim);}
+  .nav-links a{transition:color .2s;}
+  .nav-links a:hover{color:var(--amber);}
+
+  /* cinematic cover poster */
+  .cover{
+    position:relative;width:100%;height:64vh;min-height:440px;
+    display:flex;align-items:flex-end;overflow:hidden;
+    border-bottom:1px solid rgba(217,164,65,.14);
+  }
+  .cover img{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    filter:grayscale(1) contrast(1.25) brightness(.5);
+  }
+  .cover .wash{
+    position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:
+      linear-gradient(180deg,rgba(11,10,9,.32) 0%,rgba(11,10,9,0) 26%,rgba(11,10,9,.72) 70%,rgba(11,10,9,.98) 100%),
+      linear-gradient(118deg,rgba(217,164,65,.34) 0%,rgba(217,164,65,.05) 42%,transparent 66%);
+  }
+  .cover .lb{position:absolute;left:0;right:0;height:30px;z-index:2;background:var(--bar);pointer-events:none;}
+  .cover .lb.t{top:0;border-bottom:1px solid rgba(217,164,65,.1);}
+  .cover .lb.b{bottom:0;border-top:1px solid rgba(217,164,65,.1);}
+  .cover-inner{
+    position:relative;z-index:3;
+    max-width:var(--measure);margin:0 auto;width:100%;
+    padding:0 24px 58px;
+  }
+  .eyebrow{
+    font-family:var(--mono);font-size:11px;letter-spacing:.34em;text-transform:uppercase;
+    color:var(--amber);margin:0 0 18px;
+  }
+  .cover h1{
+    font-family:var(--serif);font-weight:900;line-height:.98;letter-spacing:-.5px;
+    font-size:clamp(38px,7.4vw,76px);
+    color:#f4ede1;text-shadow:0 2px 40px rgba(0,0,0,.6);
+  }
+  .cover h1 .it{font-style:italic;color:var(--amber);}
+  .credit{
+    font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:rgba(236,230,218,.78);
+    text-transform:uppercase;margin-top:24px;padding-top:18px;
+    border-top:1px solid rgba(236,230,218,.16);
+  }
+
+  /* article body */
+  article{max-width:var(--measure);margin:0 auto;padding:62px 24px 110px;}
+  .lede{font-size:21px;line-height:1.6;color:var(--ink);font-weight:400;margin:0 0 34px;}
+  p{margin:20px 0;color:var(--dim);}
+  article p strong,li strong{color:var(--ink);font-weight:500;}
+  a.link{color:var(--amber);border-bottom:1px solid var(--amber-soft);transition:border-color .2s;}
+  a.link:hover{border-bottom-color:var(--amber);}
+
+  h2{
+    font-family:var(--serif);font-weight:700;font-size:clamp(26px,4.4vw,36px);
+    line-height:1.12;letter-spacing:-.01em;color:var(--ink);
+    margin:58px 0 8px;padding-top:24px;border-top:1px solid var(--line);
+  }
+  h2 .num{font-family:var(--mono);font-size:15px;color:var(--amber);margin-right:12px;vertical-align:middle;}
+  h2 .it{font-style:italic;color:var(--amber);}
+
+  ul{padding-left:22px;margin:18px 0;}
+  li{margin:11px 0;color:var(--dim);}
+  li::marker{color:var(--amber);}
+
+  code{
+    font-family:var(--mono);font-size:.86em;
+    background:var(--amber-soft);color:var(--ink);padding:1px 6px;border-radius:4px;
+  }
+
+  /* pullquote */
+  .pull{
+    font-family:var(--serif);font-style:italic;font-weight:500;
+    font-size:clamp(23px,3.4vw,30px);line-height:1.4;color:var(--ink);
+    border-left:4px solid var(--amber);padding:6px 0 6px 26px;margin:42px 0;
+  }
+
+  .rule{height:1px;background:var(--line);margin:46px 0;border:0;}
+
+  footer{
+    max-width:var(--measure);margin:0 auto;padding:38px 24px 90px;
+    border-top:1px solid var(--line);
+  }
+  footer .back{
+    font-family:var(--mono);font-size:13px;letter-spacing:.04em;color:var(--amber);
+    border-bottom:1px solid var(--amber-soft);transition:border-color .2s;
+  }
+  footer .back:hover{border-bottom-color:var(--amber);}
+  footer .contact{
+    font-family:var(--mono);font-size:12.5px;line-height:2;color:var(--faint);
+    margin-top:22px;
+  }
+  footer .contact a{color:var(--dim);transition:color .2s;}
+  footer .contact a:hover{color:var(--amber);}
+
+  /* reveal */
+  .rv{opacity:0;transform:translateY(22px);
+    transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1);}
+  .rv.in{opacity:1;transform:none;}
+
+  @media (max-width:600px){
+    body{font-size:17px;}
+    article{padding:44px 20px 84px;}
+    .cover{height:58vh;min-height:380px;}
+    .cover-inner{padding:0 20px 42px;}
+    .topbar{padding:12px 16px;}
+    .nav-links{gap:14px;font-size:11.5px;}
+    .lede{font-size:19px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .rv{opacity:1;transform:none;transition:none;}
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="vig"></div>
+
+<nav class="topbar">
+  <a class="brand" href="../index.html">Pardha <b>Saradhi</b></a>
+  <div class="nav-links">
+    <a href="../index.html#writing">All writing</a>
+    <a href="../index.html">Back to site</a>
+  </div>
+</nav>
+
+<header class="cover">
+  <img src="https://picsum.photos/seed/blog-fifteen-services/1600/900" alt="">
+  <div class="wash"></div>
+  <div class="lb t"></div>
+  <div class="lb b"></div>
+  <div class="cover-inner">
+    <p class="eyebrow">Lessons</p>
+    <h1>I Built 15+ Services <span class="it">Mostly</span> Alone</h1>
+    <p class="credit">Pardha Saradhi &nbsp;/&nbsp; 2026 &nbsp;/&nbsp; 7 min</p>
+  </div>
+</header>
+
+<article>
+  <p class="lede rv">I built most of an AI security platform by myself: 15+ services across Python and TypeScript, the queues and retries underneath them, the cloud infra they run on. Building that much, mostly solo, teaches you things that no architecture diagram does. Here are the lessons I would hand to past me, the ones that cost me real time to learn.</p>
+
+  <p class="rv">A caveat before the opinions. "15+ services" is not a brag, it is a number that happened because the product genuinely needed it, and I have the scars from a few it did not. Most of what follows is me telling you where I split too early, where I skimped on the boring parts, and what it felt like to debug a system I could not see. Take it as one builder talking to another, not as law.</p>
+
+  <h2 class="rv"><span class="num">01</span>Do not split services before you feel the <span class="it">pain</span></h2>
+
+  <p class="rv">The seductive mistake, especially when you have read enough microservices content, is to start with the diagram. Five clean boxes, each its own repo, each its own deploy, before a single user exists. It feels professional. It feels like the senior thing to do. It is, in my experience, almost always wrong this early.</p>
+
+  <p class="rv">Every service boundary you draw is a bet that you know where the seams are. Early on you do not, because you have not built the thing yet. You draw a line between two services, and a week later you discover that every change touches both of them, and now every feature is a distributed transaction across a network boundary you invented for no reason. You have all the cost of a distributed system and none of the benefit.</p>
+
+  <div class="pull rv">A premature service boundary is a wrong guess you have to deploy, version, and apologize to twice a week.</div>
+
+  <p class="rv">My rule now: keep it together until the monolith hurts in a specific, nameable way. Not "it feels big." A real pain. This part needs to scale independently of that part. This component fails and takes down everything around it. This piece needs a different runtime, like a Python service for the model work next to a Bun and Hono service for the fast API edges. When the pain has a name, the seam is obvious, and the split pays for itself. Until then, a boundary is just a guess with a network hop attached.</p>
+
+  <p class="rv">The services I am happiest with are the ones I extracted late, after the monolith told me exactly where it wanted to break. The ones I regret are the ones I drew on day one because the diagram looked right.</p>
+
+  <h2 class="rv"><span class="num">02</span>Make the boring infra <span class="it">first-class</span></h2>
+
+  <p class="rv">When you are building solo and shipping fast, there is constant pressure to do the visible thing. The feature. The endpoint. The screen someone can click. The queues, the retry logic, the way work flows between services: that stuff is invisible to everyone but you, so it is the first thing you are tempted to defer. Defer it and it will become the thing that wakes you up.</p>
+
+  <p class="rv">I learned to treat the plumbing as a feature in its own right, built before the things that ride on it. Before a service does anything interesting, I want to know: how does work get into it, what happens when that work fails, and how does it retry without doing the same thing twice. Queues, retries, idempotency, dead-letter handling. Boring, unglamorous, and the actual foundation everything else stands on.</p>
+
+  <p class="rv">The reason is simple. Features are easy to add to good infra and miserable to add to bad infra. If the way work moves through the system is solid, a new feature is a small thing you slot in. If it is held together with direct calls and hope, every new feature inherits the fragility and adds to it. You pay the infra cost eventually. Paying it first is cheaper, because you build everything else on top of something that does not move.</p>
+
+  <p class="rv">Concretely, this is where Hatchet, Celery, and BullMQ earn their place in the stack. Not because queues are exciting, but because "what happens when this fails" is a question I want answered by the platform, once, instead of re-answered badly in every feature.</p>
+
+  <h2 class="rv"><span class="num">03</span>A service you cannot observe is a service you do not <span class="it">understand</span></h2>
+
+  <p class="rv">This is the lesson I felt most physically, because the feeling is helplessness. Something is wrong in production. A request is slow, or work is disappearing, or a customer says a result never came. You go to look, and there is nothing to look at. No traces, no useful logs, no metrics. You are reduced to guessing and redeploying with print statements, which is a humiliating way to run a platform you supposedly own.</p>
+
+  <div class="pull rv">You do not actually own a system you cannot see inside. You just host it and hope.</div>
+
+  <p class="rv">I started treating observability as part of the definition of done, not a thing I would add later when there was time, because there is never time later. A service is not finished when it works on my machine. It is finished when, if it misbehaves at 2am, I can open a dashboard and see why without redeploying anything. That means structured logs with the context that matters, traces that follow a request across service boundaries, and metrics on the things that actually break. OpenTelemetry and Prometheus are the tools, but the tool is not the point. The point is that "what is this system doing right now" must always have an answer.</p>
+
+  <p class="rv">The shift in framing that helped me: every service I write, I assume I will one day have to debug it while it is on fire and I am half-asleep. I build the version of it that past-me would be grateful to that version. Observability is a letter you write to yourself for the worst day.</p>
+
+  <h2 class="rv"><span class="num">04</span>Durable job orchestration matters once work takes <span class="it">minutes</span></h2>
+
+  <p class="rv">For a long time you can get away with naive background jobs. Fire something off, let it run, mostly it finishes. The illusion holds as long as the work is short and the failure rate is low. It shatters the moment work starts taking minutes and failing halfway, which in my world is exactly what a real security scan does.</p>
+
+  <p class="rv">Picture a scan that runs for several minutes across multiple steps. The process restarts midway, because of a deploy, a crash, a node going away. With a naive job, that work is just gone. No retry, no resume, no record that it was even in flight. The customer is waiting for a result that will never arrive, and nothing in the system knows to tell anyone. Worse is the other failure: a retry that re-runs a step that already had effects, and now you have double-processed.</p>
+
+  <p class="rv">"Just use a cron job" or "just throw it on a queue" stops being enough here. What you actually need is durable orchestration: workflows that survive a restart, pick up where they left off, retry safely without double-processing, and let you see the state of every run. The job is not a fire-and-forget side effect anymore. It is a first-class, observable, recoverable thing.</p>
+
+  <p class="rv">That is the bar I hold long-running work to now. If a unit of work takes minutes and has real consequences when it fails, it does not get a naive background task. It gets an orchestrator that treats "halfway through and the world fell over" as a normal, handled case, because at scale it is not an edge case, it is Tuesday.</p>
+
+  <hr class="rule rv">
+
+  <h2 class="rv">The thread through all of <span class="it">it</span></h2>
+
+  <p class="rv">If there is one idea underneath these four, it is this: when you are building mostly alone, you cannot rely on a team to catch your mistakes, so you have to design the system to catch them for you. Do not split early, because every wrong boundary is a tax only you will pay. Build the boring infra first, because you are the one who maintains it. Make everything observable, because you are the entire on-call rotation. Make long work durable, because no teammate is watching the queue at 3am.</p>
+
+  <p class="rv">None of these are clever. They are the unglamorous defaults that let one person build and run more than one person should reasonably be able to. I did not learn them from a book. I learned them by skipping each one once, paying for it, and not skipping it again.</p>
+</article>
+
+<footer>
+  <a class="back" href="../index.html#writing">&larr; All writing</a>
+  <p class="contact">
+    Pardha Saradhi &middot; Founding Engineer at Secnode<br>
+    <a href="mailto:saradhipardha12@gmail.com">saradhipardha12@gmail.com</a> &nbsp;/&nbsp;
+    <a href="https://github.com/Kreativepardha" target="_blank" rel="noopener">github.com/Kreativepardha</a> &nbsp;/&nbsp;
+    <a href="https://linkedin.com/in/pardha-saradhi-818a93254" target="_blank" rel="noopener">LinkedIn</a>
+  </p>
+</footer>
+
+<script>
+  const io=new IntersectionObserver((es)=>{
+    es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+  },{threshold:.14});
+  document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

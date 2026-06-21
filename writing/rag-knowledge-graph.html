@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAG plus a knowledge graph for security Q&amp;A &middot; Pardha Saradhi</title>
+<meta name="description" content="Why pure vector RAG fails on relationship questions, and how pairing pgvector retrieval with a Neo4j knowledge graph lets a security assistant answer both 'what is this' and 'what can reach this server'.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0a09;
+    --bg-soft:#111010;
+    --bg-card:#15130f;
+    --ink:#ece6da;
+    --ink-dim:#b9b2a6;
+    --ink-faint:#8a8378;
+    --amber:#d9a441;
+    --amber-soft:rgba(217,164,65,0.14);
+    --line:#262320;
+    --measure:680px;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:'Space Grotesk',system-ui,sans-serif;
+    font-size:18px;line-height:1.75;-webkit-font-smoothing:antialiased;
+  }
+  .grain{
+    position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.045;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .wrap{position:relative;z-index:1;}
+
+  .topbar{
+    position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;
+    gap:16px;padding:14px 24px;background:rgba(11,10,9,0.82);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar a{color:var(--ink);text-decoration:none;}
+  .brand{font-family:'JetBrains Mono',monospace;font-size:14px;letter-spacing:0.04em;font-weight:500;}
+  .brand .dot{color:var(--amber);}
+  .back{
+    font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink-dim);
+    border:1px solid var(--line);padding:6px 12px;border-radius:999px;
+    transition:border-color .2s,color .2s;
+  }
+  .back:hover{border-color:var(--amber);color:var(--amber);}
+
+  article{max-width:var(--measure);margin:0 auto;padding:56px 24px 120px;}
+  .kicker{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:var(--amber);margin:0 0 18px;}
+  h1{font-family:'Playfair Display',serif;font-weight:700;font-size:clamp(34px,6vw,52px);line-height:1.08;letter-spacing:-0.01em;margin:0 0 22px;color:var(--ink);}
+  .byline{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink-faint);margin:0 0 40px;}
+  .byline span{color:var(--ink-dim);}
+
+  .tldr{border:1px solid var(--line);border-left:3px solid var(--amber);background:var(--bg-soft);border-radius:6px;padding:20px 24px;margin:0 0 52px;}
+  .tldr .lbl{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.16em;text-transform:uppercase;color:var(--amber);margin:0 0 8px;}
+  .tldr p{margin:0;color:var(--ink-dim);font-size:17px;}
+
+  h2{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:26px;letter-spacing:-0.01em;margin:56px 0 8px;padding-top:18px;border-top:1px solid var(--line);}
+  h2 .num{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--amber);margin-right:10px;vertical-align:middle;}
+  h3{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:19px;margin:34px 0 6px;color:var(--ink);}
+  p{margin:18px 0;color:var(--ink-dim);}
+  article p strong, li strong{color:var(--ink);font-weight:600;}
+  a{color:var(--amber);text-decoration:none;border-bottom:1px solid var(--amber-soft);}
+  a:hover{border-bottom-color:var(--amber);}
+
+  ul{padding-left:22px;margin:18px 0;}
+  li{margin:10px 0;color:var(--ink-dim);}
+  li::marker{color:var(--amber);}
+
+  pre{font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.7;background:var(--bg-card);border:1px solid var(--line);border-radius:8px;padding:18px 20px;overflow-x:auto;margin:24px 0;color:var(--ink);}
+  pre .c{color:var(--ink-faint);}
+  pre .k{color:var(--amber);}
+  code{font-family:'JetBrains Mono',monospace;font-size:0.88em;background:var(--amber-soft);color:var(--ink);padding:1px 6px;border-radius:4px;}
+  pre code{background:none;padding:0;font-size:inherit;color:inherit;}
+
+  .diagram{font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.5;background:var(--bg-card);border:1px solid var(--line);border-radius:8px;padding:22px 18px;overflow-x:auto;margin:24px 0;color:var(--ink-dim);white-space:pre;}
+  .caption{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-faint);text-align:center;margin:-12px 0 28px;}
+
+  .pull{font-family:'Space Grotesk',sans-serif;font-size:21px;line-height:1.5;color:var(--ink);border-left:3px solid var(--amber);padding-left:20px;margin:34px 0;}
+
+  footer{max-width:var(--measure);margin:0 auto;padding:36px 24px 80px;border-top:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink-faint);display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;}
+  footer a{border:none;}
+
+  @media (max-width:600px){
+    body{font-size:17px;}
+    article{padding:36px 20px 90px;}
+    .diagram{font-size:10.5px;}
+    .topbar{padding:12px 16px;}
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="wrap">
+
+  <nav class="topbar">
+    <a class="brand" href="../index.html">Pardha Saradhi<span class="dot">.</span></a>
+    <a class="back" href="../index.html#work">&larr; back to work</a>
+  </nav>
+
+  <article>
+    <p class="kicker">Case study / Retrieval architecture</p>
+    <h1>RAG plus a knowledge graph for security Q&amp;A</h1>
+    <p class="byline">By <span>Pardha Saradhi</span> &middot; Founding Engineer at Secnode &middot; pgvector, Neo4j</p>
+
+    <div class="tldr">
+      <p class="lbl">TL;DR</p>
+      <p>Pure vector RAG is great at "what is this asset?" and bad at "what can reach this server?" Similarity does not capture connectivity. So I paired pgvector retrieval, for meaning, with a Neo4j knowledge graph, for explicit relationships between assets, identities, and exposures. A query routes to one store or fuses both, and the answer is grounded in semantics and structure together. The lesson that outlasts the project: match the data structure to the shape of the question instead of forcing everything through a vector index.</p>
+    </div>
+
+    <h2><span class="num">01</span>The problem</h2>
+    <p>We wanted a security assistant you could ask plain-English questions about a customer's environment. The obvious build is RAG: embed all the documents and asset descriptions, store the vectors, and on each question retrieve the most similar chunks and let the model answer from them. For a big class of questions that works beautifully.</p>
+    <p>Then someone asks the question that actually matters in security: <strong>"What can reach this server?"</strong></p>
+    <p>Vector search falls flat. It will happily return chunks that are textually similar to the server's description, other servers, similar hostnames, documents that mention the word "reach." But "what can reach it" is not a similarity question. It is a <em>connectivity</em> question, a walk across a graph of network paths, identities, and permissions. Embeddings encode what things mean, not how they connect. Asking a vector index for a reachability path is asking the wrong tool.</p>
+
+    <div class="pull">Embeddings know what things mean. They do not know how things connect. Reachability is a connection question, so similarity can never answer it.</div>
+
+    <p>The two question shapes are fundamentally different:</p>
+    <ul>
+      <li><strong>"What is this asset / how is it configured / what does this finding mean?"</strong> Semantic recall. Vector search is the right tool.</li>
+      <li><strong>"What can reach this? What does this identity have access to? What is the blast radius if this host is compromised?"</strong> Relationship traversal. A graph is the right tool.</li>
+    </ul>
+
+    <h2><span class="num">02</span>Constraints</h2>
+    <ul>
+      <li><strong>Answers must be grounded.</strong> This is a security tool. A confident, wrong reachability answer is dangerous. The system can only assert what the retrieved evidence supports.</li>
+      <li><strong>Both question shapes are first-class.</strong> Users will ask "what is" and "what can reach" in the same session. Optimizing for one and degrading the other was not acceptable.</li>
+      <li><strong>Small team, so keep moving parts justified.</strong> Adding a second datastore is real operational weight. It had to clearly earn its keep, not be architecture for its own sake.</li>
+      <li><strong>Already on Postgres.</strong> We ran Postgres, so vector storage that lived right there (pgvector) was far cheaper to adopt than a whole separate vector service.</li>
+    </ul>
+
+    <h2><span class="num">03</span>The approach</h2>
+    <p>The instinct when vector RAG struggles is to fight harder: better chunking, re-ranking, more context. None of that helps a reachability question, because the information is not "somewhere in the text we did not retrieve well." It is in the <em>relationships</em>, which a flat vector store does not model at all.</p>
+    <p>So instead of forcing one tool to do two jobs, I used two stores, each matched to a question shape:</p>
+    <h3>pgvector for meaning</h3>
+    <p>Documents, asset descriptions, findings, and config get chunked and embedded into <a href="https://github.com/pgvector/pgvector">pgvector</a>, sitting inside the Postgres we already ran. This handles semantic recall: "what is this," "explain this finding," "which assets look like X." It is the classic RAG path and it is genuinely good at this.</p>
+    <h3>Neo4j for structure</h3>
+    <p>The environment is also modeled as an explicit graph in <a href="https://neo4j.com/">Neo4j</a>: assets, identities, and exposures as nodes, and the edges between them (<code>CONNECTS_TO</code>, <code>HAS_ACCESS</code>, <code>EXPOSES</code>) as first-class relationships. Now "what can reach this server?" becomes a graph traversal, exactly the operation a graph database exists to do quickly and exactly.</p>
+
+    <pre><span class="c">// Neo4j answers the connectivity question directly with a traversal.</span>
+<span class="k">MATCH</span> path = (source)-[:CONNECTS_TO|HAS_ACCESS*1..4]->(target:Asset)
+<span class="k">WHERE</span> target.name = $server
+<span class="k">RETURN</span> source, path
+<span class="k">LIMIT</span> 50</pre>
+    <p>That same question, expressed against a vector index, has no good form. Against a graph, it is the native operation.</p>
+
+    <h3>Routing and fusing the two</h3>
+    <p>A lightweight router classifies the incoming question by shape. Semantic questions go to pgvector. Relationship questions go to Neo4j. Many real questions ("what is exposed on assets that can reach the database?") need both: the graph supplies the structural answer (which assets can reach it), and the vector store enriches each with semantic context (what each asset is, what is known about it). The retrieved evidence from both is fused into one grounded context, and only then does the LLM compose an answer over it.</p>
+
+    <pre><span class="c"># Route by the SHAPE of the question, then fuse evidence.</span>
+<span class="k">def</span> answer(question):
+    kind = classify(question)            <span class="c"># semantic | relational | hybrid</span>
+
+    ctx = []
+    <span class="k">if</span> kind <span class="k">in</span> (<span class="k">"semantic"</span>, <span class="k">"hybrid"</span>):
+        ctx += pgvector_search(embed(question), k=8)
+    <span class="k">if</span> kind <span class="k">in</span> (<span class="k">"relational"</span>, <span class="k">"hybrid"</span>):
+        ctx += neo4j_traverse(extract_entities(question))
+
+    <span class="c"># the model answers ONLY from fused evidence, never from memory</span>
+    <span class="k">return</span> llm.answer(question, grounding=ctx)</pre>
+    <p>The model never answers from its own knowledge. It answers strictly from the fused evidence, so the assistant grounds in both meaning (pgvector) and structure (Neo4j).</p>
+
+    <h2><span class="num">04</span>Architecture</h2>
+    <p>One ingest pass feeds two stores, and one retrieval step pulls from whichever the question needs. The model sits at the very end, composing prose over evidence it did not invent.</p>
+
+    <div class="diagram">              raw inputs
+   (docs, assets, configs, identities)
+                   │
+                   ▼
+        ┌──────────────────────┐
+        │   ingest pipeline    │
+        └─────┬──────────┬─────┘
+              │          │
+   embeddings │          │ entities + edges
+              ▼          ▼
+   ┌────────────────┐  ┌────────────────┐
+   │  pgvector      │  │  Neo4j graph   │
+   │  (meaning)     │  │  (structure)   │
+   │  "what is X"   │  │  "what reaches │
+   │                │  │   X"           │
+   └───────┬────────┘  └───────┬────────┘
+           │                   │
+           └────────┬──────────┘
+                    ▼
+            ┌────────────────┐
+            │ router + fuse  │  pick one or both,
+            │                │  merge evidence
+            └───────┬────────┘
+                    ▼
+            ┌────────────────┐
+            │  LLM answer    │  grounded in
+            │  (evidence in) │  meaning + structure
+            └────────────────┘</div>
+    <p class="caption">Ingest once into two stores. Route by question shape, fuse the evidence, then ground the answer.</p>
+
+    <h2><span class="num">05</span>Tradeoffs</h2>
+    <ul>
+      <li><strong>Two stores to keep in sync.</strong> The biggest cost. When an asset changes, both its embedding and its graph node and edges have to update, or the two views drift apart and answers get inconsistent. The ingest pipeline has to treat both writes as one logical update.</li>
+      <li><strong>Graph modeling is real design work.</strong> A vector store needs almost no schema; you embed and go. A useful graph needs a deliberate model: which node types, which edge types, what a traversal should mean. Get the model wrong and the graph answers the wrong question. This is upfront thinking you cannot skip.</li>
+      <li><strong>More query complexity.</strong> Routing, two retrieval paths, and a fusion step are more moving parts than a single vector lookup. More to build, more to reason about, more places to test.</li>
+      <li><strong>Operational weight.</strong> Neo4j is a second system to run, monitor, and back up. I justified it because pgvector simply cannot answer connectivity questions, so the graph buys a capability, not just a speedup.</li>
+    </ul>
+    <p>What I gave up is the simplicity of one store. What I bought is the ability to answer the questions that make a security assistant actually useful, the structural ones, without giving up the semantic ones.</p>
+
+    <h2><span class="num">06</span>Results</h2>
+    <ul>
+      <li><strong>Relationship questions became answerable.</strong> "What can reach this server?" went from "vector search returns vaguely related text" to "the graph returns the actual paths." That category of question was previously impossible and is now native.</li>
+      <li><strong>Semantic questions stayed strong.</strong> Pairing in a graph took nothing away from the "what is this" path. pgvector still does what it is good at.</li>
+      <li><strong>Hybrid questions got genuinely good answers.</strong> The most valuable questions span both, structure plus context, and fusing the two stores answers them in a way neither could alone.</li>
+      <li><strong>Answers stayed grounded.</strong> Because the model only ever composes over retrieved evidence (vectors, graph paths, or both), it reasons about real connectivity rather than guessing, which is exactly what a security tool has to do.</li>
+    </ul>
+
+    <h2><span class="num">07</span>Lessons</h2>
+    <ul>
+      <li><strong>Match the data structure to the shape of the question.</strong> This is the whole lesson. Similarity questions want a vector index. Relationship questions want a graph. Forcing a connectivity question through embeddings is not a tuning problem, it is the wrong structure for the data.</li>
+      <li><strong>When retrieval struggles, ask if it is the wrong tool, not the wrong settings.</strong> I could have spent weeks on chunking and re-ranking and never answered "what can reach this." The fix was a different structure, not a better-tuned same structure.</li>
+      <li><strong>A second store has to buy a capability, not just a feeling.</strong> Neo4j was worth its operational cost because it unlocked questions pgvector fundamentally could not. That is the bar before you add a system: a capability you cannot get otherwise.</li>
+      <li><strong>Design the sync from day one.</strong> The recurring cost of two stores is keeping them consistent. If I started over, I would treat "both stores update as one operation" as a core invariant of the ingest pipeline from the first commit, not a thing to bolt on later.</li>
+    </ul>
+
+  </article>
+
+  <footer>
+    <span>Pardha Saradhi &middot; Founding Engineer</span>
+    <a href="../index.html#work">More writing &rarr;</a>
+  </footer>
+
+</div>
+</body>
+</html>
