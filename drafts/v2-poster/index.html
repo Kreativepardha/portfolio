@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pardha Saradhi - Founding Engineer and Tech Lead</title>
+<meta name="description" content="Pardha Saradhi, founding engineer and tech lead at Secnode. Built an AI-powered, multi-tenant security platform from 0 to 1. Cinema, Formula 1, art, and an aesthetic sense of life." />
+<meta name="author" content="Pardha Saradhi" />
+
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Pardha Saradhi - Founding Engineer and Tech Lead" />
+<meta property="og:description" content="Built an AI-powered, multi-tenant security platform from 0 to 1. Cinema, Formula 1, art, aesthetics." />
+<meta property="og:image" content="./assets/f11.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Pardha Saradhi - Founding Engineer and Tech Lead" />
+<meta name="twitter:image" content="./assets/f11.jpg" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@500;600;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+<style>
+  /* ============================================================
+     TOKENS  -  brutalist swiss poster
+     paper / ink / one locked accent (racing red)
+     ============================================================ */
+  :root{
+    --paper:#efe7d6;
+    --ink:#141210;
+    --red:#e0342a;
+    --paper-2:#e6dcc6;     /* faint tonal shift within the SAME light theme */
+    --ink-soft:#141210cc;
+    --hair:#1412102e;      /* hairline grid lines */
+    --hair-strong:#14121066;
+    --maxw:1500px;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Archivo', system-ui, sans-serif;
+    font-weight:500;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+
+  /* paper grain overlay - fixed, pointer-events none, never on a scroll container */
+  body::after{
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:90;
+    pointer-events:none;
+    opacity:.05;
+    mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  a{ color:inherit; text-decoration:none; }
+  img{ display:block; max-width:100%; }
+
+  .wrap{ width:100%; max-width:var(--maxw); margin-inline:auto; padding-inline:clamp(16px,4vw,56px); }
+
+  .mono{ font-family:'JetBrains Mono', ui-monospace, monospace; }
+  .display{ font-family:'Anton', Impact, sans-serif; font-weight:400; letter-spacing:.005em; line-height:.84; text-transform:uppercase; }
+  .red{ color:var(--red); }
+
+  /* selection */
+  ::selection{ background:var(--red); color:var(--paper); }
+
+  /* ---- nav ---- */
+  header.nav{
+    position:sticky; top:0; z-index:80;
+    background:var(--paper);
+    border-bottom:2px solid var(--ink);
+  }
+  .nav-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    height:60px; gap:24px;
+  }
+  .brandmark{
+    font-family:'Anton', sans-serif; text-transform:uppercase;
+    font-size:20px; letter-spacing:.02em; line-height:1;
+    display:flex; align-items:center; gap:9px;
+  }
+  .brandmark .dot{ width:11px; height:11px; background:var(--red); display:inline-block; }
+  .nav-links{ display:flex; align-items:center; gap:clamp(14px,2vw,30px); }
+  .nav-links a{
+    font-family:'JetBrains Mono', monospace; font-size:11.5px; font-weight:500;
+    text-transform:uppercase; letter-spacing:.12em;
+    padding:4px 0; position:relative;
+  }
+  .nav-links a::after{
+    content:""; position:absolute; left:0; bottom:0; height:2px; width:0; background:var(--red);
+    transition:width .28s cubic-bezier(.16,1,.3,1);
+  }
+  .nav-links a:hover::after{ width:100%; }
+  .nav-links a.nav-cta{
+    background:var(--ink); color:var(--paper); padding:8px 14px; letter-spacing:.1em;
+  }
+  .nav-links a.nav-cta::after{ display:none; }
+  .nav-links a.nav-cta:hover{ background:var(--red); }
+  .nav-resume{ display:inline; }
+  @media (max-width:720px){
+    .nav-hide{ display:none; }
+  }
+
+  /* ============================================================
+     HERO
+     ============================================================ */
+  .hero{ border-bottom:2px solid var(--ink); position:relative; }
+  .hero .wrap{ padding-top:clamp(20px,4vw,46px); padding-bottom:0; }
+
+  .hero-meta{
+    display:flex; flex-wrap:wrap; gap:0;
+    border:1px solid var(--hair-strong);
+    margin-bottom:clamp(18px,3vw,34px);
+    font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:.06em;
+    text-transform:uppercase;
+  }
+  .hero-meta span{
+    padding:8px 14px; border-right:1px solid var(--hair-strong);
+    display:flex; align-items:center; gap:7px; white-space:nowrap;
+  }
+  .hero-meta span:last-child{ border-right:none; }
+  .hero-meta b{ color:var(--red); font-weight:700; }
+  .hero-meta .live{ width:7px; height:7px; background:var(--red); border-radius:50%; }
+
+  .hero-type{ position:relative; }
+  .hero-type h1{
+    margin:0;
+    font-size:clamp(74px, 21vw, 340px);
+    line-height:.80;
+    letter-spacing:-.01em;
+  }
+  .hero-type h1 .l2{ display:block; }
+  .hero-type h1 .l2 .stroke{
+    color:transparent;
+    -webkit-text-stroke:clamp(1.5px,.35vw,4px) var(--ink);
+  }
+  /* big graphic numeral bleed */
+  .hero-no{
+    position:absolute; top:-2%; right:0; z-index:-1;
+    font-family:'Anton', sans-serif; line-height:.8;
+    font-size:clamp(120px,28vw,420px); color:var(--paper-2);
+    -webkit-text-stroke:2px var(--hair); pointer-events:none;
+    user-select:none;
+  }
+
+  .hero-bottom{
+    display:grid; grid-template-columns:1.4fr 1fr;
+    gap:clamp(20px,3vw,40px);
+    align-items:end;
+    border-top:2px solid var(--ink);
+    margin-top:clamp(22px,3vw,40px);
+    padding-block:clamp(20px,3vw,34px);
+  }
+  .hero-tag{
+    font-family:'Archivo', sans-serif; font-weight:800; text-transform:uppercase;
+    font-size:clamp(16px,2.1vw,26px); line-height:1.06; letter-spacing:-.01em;
+    max-width:18ch;
+  }
+  .hero-tag i{ color:var(--red); font-style:normal; }
+  .hero-ctas{ display:flex; flex-direction:column; gap:12px; align-items:stretch; }
+  .btn{
+    font-family:'JetBrains Mono', monospace; text-transform:uppercase;
+    font-size:13px; font-weight:700; letter-spacing:.1em;
+    display:inline-flex; align-items:center; justify-content:space-between; gap:18px;
+    padding:15px 20px; border:2px solid var(--ink);
+    transition:transform .18s cubic-bezier(.16,1,.3,1), background .2s, color .2s;
+    white-space:nowrap;
+  }
+  .btn .arw{ font-family:'Archivo'; font-weight:800; }
+  .btn-solid{ background:var(--ink); color:var(--paper); }
+  .btn-solid:hover{ background:var(--red); border-color:var(--red); }
+  .btn-ghost:hover{ background:var(--ink); color:var(--paper); }
+  .btn:active{ transform:translateY(2px); }
+
+  @media (max-width:860px){
+    .hero-bottom{ grid-template-columns:1fr; align-items:start; gap:22px; }
+  }
+
+  /* ============================================================
+     SECTION SHELL
+     ============================================================ */
+  section{ border-bottom:2px solid var(--ink); }
+  .sec-head{
+    display:flex; align-items:baseline; gap:clamp(14px,3vw,38px);
+    padding-top:clamp(34px,5vw,72px); padding-bottom:clamp(22px,3vw,38px);
+  }
+  .sec-no{
+    font-family:'Anton', sans-serif; font-size:clamp(40px,7vw,104px); line-height:.8;
+    color:var(--red); flex:none;
+  }
+  .sec-title{
+    font-family:'Anton', sans-serif; text-transform:uppercase;
+    font-size:clamp(30px,5.4vw,84px); line-height:.86; letter-spacing:-.005em;
+    margin:0;
+  }
+  .sec-kicker{
+    font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--ink); opacity:.62; margin-left:auto;
+    align-self:flex-start; padding-top:10px; text-align:right; white-space:nowrap;
+  }
+  @media (max-width:680px){ .sec-kicker{ display:none; } }
+
+  /* ============================================================
+     ABOUT
+     ============================================================ */
+  .about{ background:var(--paper); }
+  .about-grid{
+    display:grid; grid-template-columns:1.5fr 1fr; gap:0;
+    border-top:1px solid var(--hair-strong);
+  }
+  .about-statement{
+    padding:clamp(26px,4vw,56px) clamp(22px,3vw,48px) clamp(26px,4vw,56px) 0;
+    border-right:2px solid var(--ink);
+  }
+  .about-statement h3{
+    font-family:'Anton', sans-serif; text-transform:uppercase; margin:0 0 26px;
+    font-size:clamp(34px,5vw,78px); line-height:.86; letter-spacing:-.01em;
+  }
+  .about-statement h3 em{ color:var(--red); font-style:normal; }
+  .about-statement p{
+    font-size:clamp(15px,1.3vw,18px); max-width:54ch; margin:0 0 16px; color:#1c1916;
+    font-weight:500;
+  }
+  .about-facts{ padding:clamp(20px,3vw,42px) 0 0 clamp(20px,3vw,42px); }
+  .fact{
+    border-bottom:1px solid var(--hair-strong); padding:16px 0;
+    display:grid; grid-template-columns:auto 1fr; gap:14px; align-items:baseline;
+  }
+  .fact:first-child{ border-top:1px solid var(--hair-strong); }
+  .fact .k{ font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; opacity:.55; }
+  .fact .v{ font-family:'Archivo'; font-weight:800; text-transform:uppercase; font-size:clamp(15px,1.5vw,21px); line-height:1.05; }
+  .fact .v b{ color:var(--red); }
+  @media (max-width:860px){
+    .about-grid{ grid-template-columns:1fr; }
+    .about-statement{ border-right:none; border-bottom:2px solid var(--ink); padding-right:0; }
+    .about-facts{ padding-left:0; }
+  }
+
+  /* ============================================================
+     SELECTED WORK  -  Secnode poster feature
+     ============================================================ */
+  .work-poster{
+    display:grid; grid-template-columns:1.05fr .95fr; gap:0;
+    border-top:1px solid var(--hair-strong);
+  }
+  .work-left{ padding:clamp(26px,4vw,60px) clamp(26px,3vw,52px) clamp(26px,4vw,60px) 0; border-right:2px solid var(--ink); }
+  .work-tagrow{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px; }
+  .tag{
+    font-family:'JetBrains Mono', monospace; font-size:10px; letter-spacing:.1em;
+    text-transform:uppercase; border:1.5px solid var(--ink); padding:5px 9px;
+  }
+  .tag.fill{ background:var(--red); color:var(--paper); border-color:var(--red); }
+  .work-left h3{
+    font-family:'Anton', sans-serif; text-transform:uppercase; margin:0 0 6px;
+    font-size:clamp(48px,8vw,130px); line-height:.82; letter-spacing:-.01em;
+  }
+  .work-role{ font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:.1em; text-transform:uppercase; margin:0 0 24px; opacity:.7; }
+  .work-blurb{ font-size:clamp(15px,1.25vw,17px); max-width:52ch; margin:0 0 26px; color:#1c1916; font-weight:500; }
+  .cap-list{ list-style:none; margin:0 0 30px; padding:0; }
+  .cap-list li{
+    display:grid; grid-template-columns:auto 1fr; gap:14px; align-items:baseline;
+    padding:13px 0; border-top:1px solid var(--hair-strong);
+    font-size:15px; font-weight:500;
+  }
+  .cap-list li:last-child{ border-bottom:1px solid var(--hair-strong); }
+  .cap-list .cn{ font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--red); font-weight:700; }
+  .cap-list b{ font-weight:800; }
+
+  .case-links{ display:grid; gap:0; border:2px solid var(--ink); }
+  .case-links a{
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    padding:16px 18px; border-bottom:1px solid var(--hair-strong);
+    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:.06em; text-transform:uppercase;
+    font-weight:500; transition:background .2s, color .2s, padding .2s;
+  }
+  .case-links a:last-child{ border-bottom:none; }
+  .case-links a:hover{ background:var(--ink); color:var(--paper); padding-left:26px; }
+  .case-links a .arw{ font-family:'Archivo'; font-weight:800; }
+
+  .work-right{ position:relative; overflow:hidden; min-height:380px; background:var(--ink); }
+  .work-right img{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+    filter:grayscale(1) contrast(1.2) brightness(.85);
+    mix-blend-mode:luminosity; opacity:.9;
+  }
+  .work-right::before{
+    content:""; position:absolute; inset:0; z-index:1;
+    background:linear-gradient(180deg, #e0342a99, #14121066);
+    mix-blend-mode:multiply;
+  }
+  .work-right .overlay{
+    position:absolute; inset:0; z-index:2; padding:clamp(20px,3vw,40px);
+    display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .work-right .overlay .badge{
+    align-self:flex-start; font-family:'JetBrains Mono', monospace; font-size:10px;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--paper);
+    border:1.5px solid #efe7d680; padding:6px 10px;
+  }
+  .work-right .overlay .big{
+    font-family:'Anton', sans-serif; text-transform:uppercase; color:var(--paper);
+    font-size:clamp(40px,6vw,92px); line-height:.82; letter-spacing:-.01em;
+  }
+  .work-right .overlay .big span{ color:var(--red); }
+  .work-right .overlay .cap{ font-family:'JetBrains Mono', monospace; font-size:11px; color:#efe7d6cc; letter-spacing:.06em; text-transform:uppercase; margin-top:10px; }
+  @media (max-width:900px){
+    .work-poster{ grid-template-columns:1fr; }
+    .work-left{ border-right:none; border-bottom:2px solid var(--ink); padding-right:0; }
+    .work-right{ min-height:300px; }
+  }
+
+  /* ============================================================
+     PROJECTS
+     ============================================================ */
+  .proj{ border-top:1px solid var(--hair-strong); }
+  .proj-row{
+    display:grid; grid-template-columns:64px 1.4fr 1fr auto;
+    gap:clamp(14px,2.5vw,40px); align-items:center;
+    padding:clamp(20px,2.6vw,34px) 0;
+    border-bottom:1px solid var(--hair-strong);
+    transition:background .25s, padding-left .25s;
+    position:relative;
+  }
+  .proj-row:hover{ background:var(--ink); color:var(--paper); padding-left:18px; }
+  .proj-row:hover .pj-stack span{ border-color:#efe7d655; color:var(--paper); }
+  .proj-row:hover .pj-no{ color:var(--red); }
+  .proj-row:hover .pj-go{ color:var(--red); }
+  .pj-no{ font-family:'JetBrains Mono', monospace; font-size:13px; font-weight:700; color:var(--red); }
+  .pj-name{ font-family:'Anton', sans-serif; text-transform:uppercase; font-size:clamp(26px,4vw,56px); line-height:.86; letter-spacing:-.005em; }
+  .pj-desc{ font-size:14.5px; font-weight:500; max-width:46ch; }
+  .pj-stack{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .pj-stack span{
+    font-family:'JetBrains Mono', monospace; font-size:9.5px; letter-spacing:.08em;
+    text-transform:uppercase; border:1px solid var(--hair-strong); padding:3px 7px;
+  }
+  .pj-go{ font-family:'Anton', sans-serif; font-size:clamp(28px,4vw,50px); line-height:1; justify-self:end; }
+  @media (max-width:880px){
+    .proj-row{ grid-template-columns:40px 1fr; gap:8px 16px; }
+    .pj-desc{ grid-column:1 / -1; }
+    .pj-go{ position:absolute; top:clamp(20px,2.6vw,34px); right:0; }
+  }
+
+  /* ============================================================
+     PERSONA SHOWCASE  -  four posters, varied composition
+     ============================================================ */
+  .persona{ border-bottom:2px solid var(--ink); }
+  .poster{ position:relative; border-bottom:2px solid var(--ink); overflow:hidden; }
+  .poster:last-child{ border-bottom:none; }
+
+  /* duotone treatment shared by all persona images */
+  .duo{ position:relative; overflow:hidden; background:var(--ink); }
+  .duo img{
+    width:100%; height:100%; object-fit:cover; display:block;
+    filter:grayscale(1) contrast(1.25) brightness(.92);
+    mix-blend-mode:luminosity; opacity:.92;
+    transition:transform .9s cubic-bezier(.16,1,.3,1), filter .6s;
+  }
+  .duo::after{
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(155deg, #e0342acc 0%, #14121088 60%, #141210 100%);
+    mix-blend-mode:multiply; transition:opacity .5s;
+  }
+  .poster:hover .duo img{ transform:scale(1.05); }
+
+  .poster-label{
+    position:absolute; top:0; left:0; z-index:4;
+    display:flex; gap:0; font-family:'JetBrains Mono', monospace;
+    font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+  }
+  .poster-label span{ padding:9px 14px; }
+  .poster-label .n{ background:var(--red); color:var(--paper); font-weight:700; }
+  .poster-label .t{ background:var(--ink); color:var(--paper); }
+
+  /* --- block A: cinema  -  full-bleed image, huge title bottom-left --- */
+  .pA{ min-height:min(92vh,760px); display:flex; }
+  .pA .duo{ position:absolute; inset:0; z-index:0; }
+  .pA .pA-text{
+    position:relative; z-index:3; margin-top:auto; padding:clamp(24px,5vw,72px);
+    width:100%;
+  }
+  .pA .pA-text h3{
+    font-family:'Anton', sans-serif; text-transform:uppercase; color:var(--paper);
+    font-size:clamp(48px,12vw,200px); line-height:.82; letter-spacing:-.01em; margin:0;
+  }
+  .pA .pA-text h3 .o{ color:transparent; -webkit-text-stroke:2px var(--paper); }
+  .pA .pA-text .cap{
+    font-family:'JetBrains Mono', monospace; color:#efe7d6dd; font-size:clamp(11px,1.1vw,14px);
+    letter-spacing:.08em; text-transform:uppercase; max-width:60ch; margin-top:18px; line-height:1.5;
+  }
+  .pA .pA-text .cap b{ color:var(--red); font-weight:700; }
+
+  /* --- block B: formula 1  -  split, type left / image right --- */
+  .pB{ display:grid; grid-template-columns:1fr 1fr; min-height:min(86vh,720px); }
+  .pB .pB-text{
+    background:var(--ink); color:var(--paper); padding:clamp(26px,4vw,72px);
+    display:flex; flex-direction:column; justify-content:center; gap:24px;
+    position:relative;
+  }
+  .pB .pB-text h3{
+    font-family:'Anton', sans-serif; text-transform:uppercase;
+    font-size:clamp(46px,8vw,140px); line-height:.80; letter-spacing:-.01em; margin:0;
+  }
+  .pB .pB-text h3 span{ color:var(--red); }
+  .pB .pB-text .cap{ font-family:'JetBrains Mono', monospace; font-size:clamp(11px,1.05vw,14px); color:#efe7d6cc; letter-spacing:.06em; text-transform:uppercase; max-width:46ch; line-height:1.6; }
+  .pB .pB-text .cap b{ color:var(--red); }
+  .pB .pB-spec{ display:flex; gap:0; border-top:1px solid #efe7d633; }
+  .pB .pB-spec div{ flex:1; padding-top:16px; }
+  .pB .pB-spec .num{ font-family:'Anton', sans-serif; font-size:clamp(28px,4vw,52px); line-height:.9; color:var(--red); }
+  .pB .pB-spec .lab{ font-family:'JetBrains Mono', monospace; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:#efe7d699; margin-top:4px; }
+  .pB .duo{ position:relative; }
+
+  /* --- block C: art  -  image grid (2x2) + title over --- */
+  .pC{ position:relative; min-height:min(90vh,760px); }
+  .pC .grid4{ position:absolute; inset:0; z-index:0; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; }
+  .pC .grid4 .duo{ border-right:2px solid var(--ink); border-bottom:2px solid var(--ink); }
+  .pC .grid4 .duo:nth-child(2),.pC .grid4 .duo:nth-child(4){ border-right:none; }
+  .pC .grid4 .duo:nth-child(3),.pC .grid4 .duo:nth-child(4){ border-bottom:none; }
+  .pC .pC-text{
+    position:relative; z-index:3; height:100%; min-height:inherit;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:clamp(24px,5vw,72px);
+  }
+  .pC .pC-text h3{
+    font-family:'Anton', sans-serif; text-transform:uppercase; color:var(--paper);
+    font-size:clamp(44px,11vw,190px); line-height:.82; letter-spacing:-.01em; margin:0;
+    text-shadow:0 0 clamp(20px,4vw,60px) #141210cc;
+  }
+  .pC .pC-text h3 .br{ display:block; }
+  .pC .pC-text h3 em{ color:var(--red); font-style:normal; }
+  .pC .pC-text .cap{
+    font-family:'JetBrains Mono', monospace; color:var(--paper); font-size:clamp(11px,1.1vw,14px);
+    letter-spacing:.08em; text-transform:uppercase; max-width:54ch; margin-top:22px; line-height:1.6;
+    background:#141210aa; padding:12px 16px;
+  }
+  .pC .pC-text .cap b{ color:var(--red); font-weight:700; }
+
+  /* --- block D: aesthetics  -  type-over-image, centered massive, single image --- */
+  .pD{ position:relative; min-height:min(88vh,740px); }
+  .pD .duo{ position:absolute; inset:0; z-index:0; }
+  .pD .duo::after{ background:linear-gradient(0deg, #141210ee 0%, #14121055 40%, #e0342a66 100%); }
+  .pD .pD-text{
+    position:relative; z-index:3; height:100%; min-height:inherit;
+    display:flex; flex-direction:column; justify-content:flex-end; align-items:flex-end;
+    text-align:right; padding:clamp(24px,5vw,72px);
+  }
+  .pD .pD-text h3{
+    font-family:'Anton', sans-serif; text-transform:uppercase; color:var(--paper);
+    font-size:clamp(46px,13vw,210px); line-height:.80; letter-spacing:-.01em; margin:0;
+  }
+  .pD .pD-text h3 span{ color:var(--red); }
+  .pD .pD-text .cap{
+    font-family:'JetBrains Mono', monospace; color:#efe7d6dd; font-size:clamp(11px,1.1vw,14px);
+    letter-spacing:.08em; text-transform:uppercase; max-width:52ch; margin-top:18px; line-height:1.6;
+  }
+  .pD .pD-text .cap b{ color:var(--red); font-weight:700; }
+
+  @media (max-width:780px){
+    .pB{ grid-template-columns:1fr; }
+    .pB .pB-text{ order:2; }
+    .pB .duo{ min-height:46vh; order:1; }
+    .pA,.pC,.pD{ min-height:min(78vh,620px); }
+    .pD .pD-text{ align-items:flex-start; text-align:left; }
+  }
+
+  /* ============================================================
+     MARQUEE
+     ============================================================ */
+  .marquee{
+    background:var(--ink); color:var(--paper); overflow:hidden;
+    border-bottom:2px solid var(--ink); padding-block:clamp(14px,2vw,26px);
+  }
+  .marquee-track{
+    display:flex; gap:0; width:max-content;
+    animation:scrollx 28s linear infinite;
+    will-change:transform;
+  }
+  .marquee:hover .marquee-track{ animation-play-state:paused; }
+  .marquee-track .item{
+    font-family:'Anton', sans-serif; text-transform:uppercase;
+    font-size:clamp(34px,6vw,86px); line-height:1; letter-spacing:.01em;
+    padding-inline:clamp(18px,3vw,46px); display:flex; align-items:center; gap:clamp(18px,3vw,46px);
+    white-space:nowrap;
+  }
+  .marquee-track .item .star{ color:var(--red); font-size:.55em; transform:translateY(-4px); }
+  .marquee-track .item .o{ color:transparent; -webkit-text-stroke:1.5px var(--paper); }
+  @keyframes scrollx{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce){
+    .marquee-track{ animation:none; }
+  }
+
+  /* ============================================================
+     TOOLKIT  -  dense mono spec sheet
+     ============================================================ */
+  .kit-grid{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:0;
+    border-top:1px solid var(--hair-strong); border-left:1px solid var(--hair-strong);
+  }
+  .kit-col{ border-right:1px solid var(--hair-strong); border-bottom:1px solid var(--hair-strong); }
+  .kit-col .kit-h{
+    font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:.12em;
+    text-transform:uppercase; padding:14px 16px; background:var(--ink); color:var(--paper);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .kit-col .kit-h .x{ color:var(--red); }
+  .kit-col ul{ list-style:none; margin:0; padding:0; }
+  .kit-col li{
+    font-family:'JetBrains Mono', monospace; font-size:12.5px; font-weight:500;
+    padding:11px 16px; border-bottom:1px solid var(--hair); display:flex; justify-content:space-between; gap:10px;
+    transition:background .15s;
+  }
+  .kit-col li:last-child{ border-bottom:none; }
+  .kit-col li:hover{ background:var(--paper-2); }
+  .kit-col li .lvl{ color:var(--red); font-size:10px; letter-spacing:.05em; }
+  @media (max-width:900px){ .kit-grid{ grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:520px){ .kit-grid{ grid-template-columns:1fr; } }
+
+  /* ============================================================
+     CONTACT + FOOTER
+     ============================================================ */
+  .contact{ background:var(--ink); color:var(--paper); border-bottom:none; }
+  .contact .wrap{ padding-block:clamp(48px,8vw,120px); }
+  .contact .lead{
+    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:.16em;
+    text-transform:uppercase; color:#efe7d699; margin-bottom:clamp(18px,3vw,30px);
+    display:flex; align-items:center; gap:10px;
+  }
+  .contact .lead .dot{ width:8px; height:8px; background:var(--red); border-radius:50%; }
+  .contact h2{
+    font-family:'Anton', sans-serif; text-transform:uppercase; margin:0 0 clamp(28px,4vw,46px);
+    font-size:clamp(52px,13vw,230px); line-height:.80; letter-spacing:-.01em;
+  }
+  .contact h2 a{ color:var(--paper); transition:color .2s; word-break:break-word; }
+  .contact h2 a:hover{ color:var(--red); }
+  .contact-email{
+    display:inline-flex; align-items:center; gap:16px; margin-bottom:clamp(30px,4vw,46px);
+    border:2px solid #efe7d6; padding:16px 22px;
+    font-family:'JetBrains Mono', monospace; font-size:clamp(13px,1.6vw,18px); letter-spacing:.04em;
+    text-transform:none; transition:background .2s, color .2s;
+  }
+  .contact-email:hover{ background:var(--red); border-color:var(--red); color:var(--paper); }
+  .contact-email .arw{ font-family:'Archivo'; font-weight:800; }
+  .socials{ display:grid; grid-template-columns:repeat(4,1fr); border:1px solid #efe7d633; }
+  .socials a{
+    padding:18px 16px; border-right:1px solid #efe7d633;
+    font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+    display:flex; flex-direction:column; gap:6px; transition:background .2s, color .2s;
+  }
+  .socials a:last-child{ border-right:none; }
+  .socials a:hover{ background:var(--red); color:var(--paper); }
+  .socials a .h{ color:#efe7d699; font-size:9.5px; }
+  .socials a:hover .h{ color:#efe7d6; }
+  .socials a .v{ font-weight:700; font-size:13px; }
+  @media (max-width:720px){ .socials{ grid-template-columns:1fr 1fr; } .socials a:nth-child(2){ border-right:none; } }
+
+  footer.foot{ background:var(--ink); color:var(--paper); border-top:2px solid var(--red); }
+  .foot-inner{
+    display:flex; flex-wrap:wrap; justify-content:space-between; gap:14px;
+    padding-block:22px; font-family:'JetBrains Mono', monospace; font-size:10.5px;
+    letter-spacing:.1em; text-transform:uppercase; color:#efe7d6aa;
+  }
+  .foot-inner b{ color:var(--paper); }
+  .foot-inner .red{ color:var(--red); }
+
+  /* ============================================================
+     SCROLL REVEAL
+     ============================================================ */
+  .reveal{ opacity:0; transform:translateY(26px); transition:opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1); }
+  .reveal.in{ opacity:1; transform:none; }
+  @media (prefers-reduced-motion: reduce){
+    .reveal{ opacity:1 !important; transform:none !important; transition:none; }
+    .duo img{ transition:none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a href="#top" class="brandmark"><span class="dot"></span>PARDHA<span class="red">.</span></a>
+    <nav class="nav-links">
+      <a href="#work" class="nav-hide">Work</a>
+      <a href="#projects" class="nav-hide">Projects</a>
+      <a href="#persona" class="nav-hide">Persona</a>
+      <a href="#toolkit" class="nav-hide">Toolkit</a>
+      <a href="resume.html" class="nav-resume nav-hide">Resume</a>
+      <a href="#contact" class="nav-cta">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-meta">
+      <span><i class="live"></i> Pardha Saradhi</span>
+      <span>Founding Engineer / Tech Lead <b>@ Secnode</b></span>
+      <span>Hyderabad, India</span>
+      <span>CS Class of <b>2026</b></span>
+    </div>
+
+    <div class="hero-type">
+      <span class="hero-no" aria-hidden="true">01</span>
+      <h1 class="display">
+        PARDHA
+        <span class="l2 red">SARADHI</span>
+      </h1>
+    </div>
+
+    <div class="hero-bottom">
+      <p class="hero-tag">Software From <i>Zero To One</i>. Built To Run At The Limit.</p>
+      <div class="hero-ctas">
+        <a href="#work" class="btn btn-solid">View Selected Work <span class="arw">&rarr;</span></a>
+        <a href="resume.html" class="btn btn-ghost">Read The Resume <span class="arw">&rarr;</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="about" id="about">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-no display">02</span>
+      <h2 class="sec-title">The<br>Engineer</h2>
+      <span class="sec-kicker">// who is behind the code</span>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-statement reveal">
+        <h3>Employee #1.<br><em>I built the whole<br>platform.</em></h3>
+        <p>I walked in as an intern and walked out the founding engineer. From an empty repo I architected and shipped an AI-powered, multi-tenant security platform: 15+ microservices across Python and TypeScript, Postgres row-level security, a Neo4j knowledge graph, pgvector retrieval, and an LLM agent layer, all running on AWS EKS.</p>
+        <p>I think like a film director and ship like a race engineer: every system is a decision, every millisecond is accountable, and the whole thing has to look as deliberate as it runs.</p>
+      </div>
+      <div class="about-facts reveal">
+        <div class="fact"><span class="k">Role</span><span class="v">Founding Engineer, <b>Tech Lead</b></span></div>
+        <div class="fact"><span class="k">Company</span><span class="v">Secnode</span></div>
+        <div class="fact"><span class="k">Scope</span><span class="v">0 to 1, <b>15+ services</b></span></div>
+        <div class="fact"><span class="k">Leads</span><span class="v">A small, fast team</span></div>
+        <div class="fact"><span class="k">Based</span><span class="v">Hyderabad, India</span></div>
+        <div class="fact"><span class="k">Degree</span><span class="v">Computer Science, <b>2026</b></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SELECTED WORK ============ -->
+<section id="work">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-no display">03</span>
+      <h2 class="sec-title">Selected<br>Work</h2>
+      <span class="sec-kicker">// the platform, 0 to 1</span>
+    </div>
+
+    <div class="work-poster">
+      <div class="work-left reveal">
+        <div class="work-tagrow">
+          <span class="tag fill">Founding Build</span>
+          <span class="tag">Multi-Tenant</span>
+          <span class="tag">AI / Agents</span>
+          <span class="tag">Security</span>
+        </div>
+        <h3>Secnode</h3>
+        <p class="work-role">AI Security Platform / Architected and shipped solo, then with a team</p>
+        <p class="work-blurb">A multi-tenant security platform with an autonomous agent layer that reasons over a live security graph. I owned the architecture end to end: data model, isolation, retrieval, orchestration, and the deploy pipeline that keeps it all moving.</p>
+
+        <ul class="cap-list">
+          <li><span class="cn">A1</span><span><b>Tenant isolation</b> with Postgres row-level security across every service.</span></li>
+          <li><span class="cn">A2</span><span><b>Knowledge graph</b> on Neo4j plus pgvector for semantic retrieval.</span></li>
+          <li><span class="cn">A3</span><span><b>LLM agent layer</b> on LangGraph with OpenAI and Anthropic models.</span></li>
+          <li><span class="cn">A4</span><span><b>Job orchestration</b> across Hatchet, Celery, and BullMQ.</span></li>
+          <li><span class="cn">A5</span><span><b>Polyglot services</b>: Python FastAPI plus TypeScript on Bun, Hono, and Next.js.</span></li>
+          <li><span class="cn">A6</span><span><b>Platform</b>: AWS EKS, ArgoCD, Terraform, OpenTelemetry.</span></li>
+        </ul>
+
+        <div class="case-links">
+          <a href="../portfolio/writing/multi-tenant-rls.html">Case Study: Multi-Tenant Row-Level Security <span class="arw">&rarr;</span></a>
+          <a href="../portfolio/writing/llm-pentest-agent.html">Case Study: The LLM Pentest Agent <span class="arw">&rarr;</span></a>
+          <a href="../portfolio/writing/rag-knowledge-graph.html">Case Study: RAG Over A Knowledge Graph <span class="arw">&rarr;</span></a>
+        </div>
+      </div>
+
+      <div class="work-right reveal">
+        <img src="./assets/f12.jpg" alt="Formula 1 car at speed, used as a graphic backdrop for the Secnode platform feature" loading="lazy" />
+        <div class="overlay">
+          <span class="badge">Spec / 0 to 1</span>
+          <div>
+            <div class="big">15+<br><span>SERVICES</span></div>
+            <p class="cap">Python, FastAPI, Bun, Hono, Next.js, Postgres RLS, Neo4j, pgvector, LangGraph, AWS EKS.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROJECTS ============ -->
+<section id="projects">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-no display">04</span>
+      <h2 class="sec-title">Projects</h2>
+      <span class="sec-kicker">// things built off the clock</span>
+    </div>
+
+    <div class="proj">
+      <a class="proj-row reveal" href="https://github.com/Kreativepardha" target="_blank" rel="noopener">
+        <span class="pj-no">P1</span>
+        <span>
+          <span class="pj-name">FilmDNA</span>
+          <span class="pj-stack"><span>ffmpeg</span><span>CLIP</span><span>pgvector</span><span>Next.js</span></span>
+        </span>
+        <span class="pj-desc">Turns a movie into its visual DNA: a color barcode, an extracted palette, shot detection, and semantic scene search across every frame.</span>
+        <span class="pj-go">&rarr;</span>
+      </a>
+
+      <a class="proj-row reveal" href="https://github.com/Kreativepardha" target="_blank" rel="noopener">
+        <span class="pj-no">P2</span>
+        <span>
+          <span class="pj-name">Reelytics</span>
+          <span class="pj-stack"><span>Letterboxd</span><span>Analytics</span><span>Data Viz</span></span>
+        </span>
+        <span class="pj-desc">Letterboxd analytics that reads a viewing history and surfaces taste patterns: directors, decades, runtime habits, and the films that define you.</span>
+        <span class="pj-go">&rarr;</span>
+      </a>
+
+      <a class="proj-row reveal" href="https://github.com/Kreativepardha" target="_blank" rel="noopener">
+        <span class="pj-no">P3</span>
+        <span>
+          <span class="pj-name">CyberSec AI Assistant</span>
+          <span class="pj-stack"><span>RAG</span><span>LLM</span><span>Security</span></span>
+        </span>
+        <span class="pj-desc">A retrieval-augmented assistant for cybersecurity questions, grounded in real reference material instead of model guesswork.</span>
+        <span class="pj-go">&rarr;</span>
+      </a>
+
+      <a class="proj-row reveal" href="https://github.com/Kreativepardha" target="_blank" rel="noopener">
+        <span class="pj-no">P4</span>
+        <span>
+          <span class="pj-name">RepoGuardian AI</span>
+          <span class="pj-stack"><span>Static Analysis</span><span>LLM</span><span>CI</span></span>
+        </span>
+        <span class="pj-desc">Automated security scanning for repositories: it reads the diff, flags the risk, and explains the fix in plain language.</span>
+        <span class="pj-go">&rarr;</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PERSONA SHOWCASE ============ -->
+<section class="persona" id="persona">
+  <!-- intro head sits inside its own band so the posters can run full bleed below -->
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-no display">05</span>
+      <h2 class="sec-title">Off The<br>Clock</h2>
+      <span class="sec-kicker">// cinema / f1 / art / aesthetics</span>
+    </div>
+  </div>
+
+  <!-- POSTER A : CINEMA  -  full bleed, huge title bottom-left -->
+  <div class="poster pA reveal">
+    <div class="duo"><img src="./assets/cine2.jpg" alt="Black and white film set with a clapperboard, treated as a red duotone poster" loading="lazy" /></div>
+    <div class="poster-label"><span class="n">05.1</span><span class="t">Cinema</span></div>
+    <div class="pA-text">
+      <h3>Every Frame<br><span class="o">Is A</span> Decision.</h3>
+      <p class="cap">I watch films the way I read systems: framing, pacing, what gets cut. That obsession became <b>FilmDNA</b>, a tool that turns a movie into its visual signature, color by color, shot by shot.</p>
+    </div>
+  </div>
+
+  <!-- POSTER B : FORMULA 1  -  split, type left / image right -->
+  <div class="poster pB reveal">
+    <div class="pB-text">
+      <div class="poster-label" style="position:static; margin-bottom:auto;"><span class="n">05.2</span><span class="t">Formula 1</span></div>
+      <h3>Engineering<br>At The <span>Limit.</span></h3>
+      <p class="cap">F1 is the discipline I bring to software: relentless iteration, telemetry on everything, and the conviction that a tenth of a second is worth fighting for. Ship fast, measure harder.</p>
+      <div class="pB-spec">
+        <div><div class="num">P1</div><div class="lab">Latency target</div></div>
+        <div><div class="num">0</div><div class="lab">Tolerated downtime</div></div>
+        <div><div class="num">100%</div><div class="lab">Observed via OTel</div></div>
+      </div>
+    </div>
+    <div class="duo"><img src="./assets/f13.jpg" alt="Formula 1 race car treated as a high-contrast red duotone poster" loading="lazy" /></div>
+  </div>
+
+  <!-- POSTER C : ART  -  2x2 image grid + centered title over -->
+  <div class="poster pC reveal">
+    <div class="grid4">
+      <div class="duo"><img src="./assets/art1.jpg" alt="Classical painting, red duotone" loading="lazy" /></div>
+      <div class="duo"><img src="./assets/art2.jpg" alt="Classical painting, red duotone" loading="lazy" /></div>
+      <div class="duo"><img src="./assets/art3.jpg" alt="Classical painting, red duotone" loading="lazy" /></div>
+      <div class="duo"><img src="./assets/art4.jpg" alt="Classical painting, red duotone" loading="lazy" /></div>
+    </div>
+    <div class="poster-label"><span class="n">05.3</span><span class="t">Art</span></div>
+    <div class="pC-text">
+      <h3><span class="br">Composition</span><span class="br">Is <em>Everything.</em></span></h3>
+      <p class="cap">Classical painters solved hierarchy, balance, and focal point centuries ago. I steal from them constantly: the same eye that reads a canvas reads an interface and a system diagram.</p>
+    </div>
+  </div>
+
+  <!-- POSTER D : AESTHETICS  -  single image, massive type bottom-right -->
+  <div class="poster pD reveal">
+    <div class="duo"><img src="./assets/aes2.jpg" alt="Moody cinematic film still treated as a red duotone poster" loading="lazy" /></div>
+    <div class="poster-label"><span class="n">05.4</span><span class="t">Aesthetics</span></div>
+    <div class="pD-text">
+      <h3>Taste Is A<br><span>Discipline.</span></h3>
+      <p class="cap">Good taste is not decoration, it is judgment under constraint. I sweat the cream, the ink, the one red, the spacing between lines, because the work should look as considered as it is engineered.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MARQUEE ============ -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span class="item">Cinema <span class="star">&#9733;</span> Formula 1 <span class="star">&#9733;</span> <span class="o">Art</span> <span class="star">&#9733;</span> Code <span class="star">&#9733;</span> Aesthetics <span class="star">&#9733;</span></span>
+    <span class="item">Cinema <span class="star">&#9733;</span> Formula 1 <span class="star">&#9733;</span> <span class="o">Art</span> <span class="star">&#9733;</span> Code <span class="star">&#9733;</span> Aesthetics <span class="star">&#9733;</span></span>
+  </div>
+</div>
+
+<!-- ============ TOOLKIT ============ -->
+<section id="toolkit">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-no display">06</span>
+      <h2 class="sec-title">Toolkit</h2>
+      <span class="sec-kicker">// the spec sheet</span>
+    </div>
+
+    <div class="kit-grid reveal">
+      <div class="kit-col">
+        <div class="kit-h">Backend <span class="x">/ 01</span></div>
+        <ul>
+          <li>Python <span class="lvl">FastAPI</span></li>
+          <li>TypeScript <span class="lvl">Bun/Hono</span></li>
+          <li>Next.js <span class="lvl">App Router</span></li>
+          <li>REST + RPC <span class="lvl">core</span></li>
+          <li>Microservices <span class="lvl">15+</span></li>
+        </ul>
+      </div>
+      <div class="kit-col">
+        <div class="kit-h">Data <span class="x">/ 02</span></div>
+        <ul>
+          <li>Postgres <span class="lvl">RLS</span></li>
+          <li>Neo4j <span class="lvl">graph</span></li>
+          <li>pgvector <span class="lvl">search</span></li>
+          <li>Redis <span class="lvl">cache</span></li>
+          <li>SQL + Cypher <span class="lvl">daily</span></li>
+        </ul>
+      </div>
+      <div class="kit-col">
+        <div class="kit-h">AI / Agents <span class="x">/ 03</span></div>
+        <ul>
+          <li>LangGraph <span class="lvl">agents</span></li>
+          <li>OpenAI <span class="lvl">LLM</span></li>
+          <li>Anthropic <span class="lvl">LLM</span></li>
+          <li>RAG <span class="lvl">retrieval</span></li>
+          <li>CLIP <span class="lvl">vision</span></li>
+        </ul>
+      </div>
+      <div class="kit-col">
+        <div class="kit-h">Platform <span class="x">/ 04</span></div>
+        <ul>
+          <li>AWS EKS <span class="lvl">k8s</span></li>
+          <li>ArgoCD <span class="lvl">GitOps</span></li>
+          <li>Terraform <span class="lvl">IaC</span></li>
+          <li>OpenTelemetry <span class="lvl">obs</span></li>
+          <li>Hatchet/Celery/BullMQ <span class="lvl">jobs</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="contact" id="contact">
+  <div class="wrap">
+    <p class="lead reveal"><span class="dot"></span> Open to founding and senior engineering roles</p>
+    <h2 class="reveal">Let's<br>Build<br>Something<br><a href="mailto:saradhipardha12@gmail.com">Loud.</a></h2>
+
+    <a href="mailto:saradhipardha12@gmail.com" class="contact-email reveal">saradhipardha12@gmail.com <span class="arw">&rarr;</span></a>
+
+    <div class="socials reveal">
+      <a href="https://github.com/Kreativepardha" target="_blank" rel="noopener">
+        <span class="h">[ Code ]</span><span class="v">GitHub</span><span>Kreativepardha</span>
+      </a>
+      <a href="https://linkedin.com/in/pardha-saradhi-818a93254" target="_blank" rel="noopener">
+        <span class="h">[ Network ]</span><span class="v">LinkedIn</span><span>pardha-saradhi</span>
+      </a>
+      <a href="https://instagram.com/__kreative__pardha" target="_blank" rel="noopener">
+        <span class="h">[ Eye ]</span><span class="v">Instagram</span><span>__kreative__pardha</span>
+      </a>
+      <a href="mailto:saradhipardha12@gmail.com">
+        <span class="h">[ Direct ]</span><span class="v">Email</span><span>saradhipardha12</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <span><b>Pardha Saradhi</b> <span class="red">/</span> Founding Engineer</span>
+    <span>Hyderabad <span class="red">/</span> IST</span>
+    <span>Cinema <span class="red">/</span> Formula 1 <span class="red">/</span> Art <span class="red">/</span> Code</span>
+    <span>&copy; 2026 <span class="red">/</span> Built by hand</span>
+  </div>
+</footer>
+
+<script>
+  // scroll reveal via IntersectionObserver, respects reduced motion
+  (function(){
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var els = document.querySelectorAll('.reveal');
+    if (reduce || !('IntersectionObserver' in window)) {
+      els.forEach(function(el){ el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold:0.16, rootMargin:'0px 0px -8% 0px' });
+    els.forEach(function(el){ io.observe(el); });
+  })();
+</script>
+
+</body>
+</html>
